@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="container">
+        <h1>Profile</h1>
+    </div>
+    
+    {% if get_flashed_messages()|length > 0 %}
+
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    
+            {% for message in get_flashed_messages() %}
+                <strong>{{message}}</strong>
+            {% endfor %}
+        
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endif %}
+    
+    <hr>
+    <br>
+    <div class="container">
+        <h3>Question Progression</h3>
+    <div>
+        <br>
+    <div class="container text-center">
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                    {{ df_html | safe }}
+                </div>
+            </div>
+            <div class="col">
+                <select id="chartFilter">
+                    <option value="all">All</option>
+                    <option value="tier">By Tier</option>
+                    <option value="topic">By Topic</option>
+                </select>
+                <canvas id="resultsBarChart"></canvas>
+                <canvas id="resultsBarChartStackedTier" style="display: none;"></canvas>
+                <canvas id="resultsBarChartStackedTopic" style="display: none;"></canvas>
+            </div>
+        </div>
+    </div>
+    <br>
+    <hr>
+    <br>
+    <div style="display: flex; justify-content: center; align-items: center;">
+        <form action="{{ url_for('user_pages.update_confidences') }}" method="post">
+            <button type="submit" class="btn btn-primary" style="width: 200px">Update Questions</button>
+        </form>
+    </div>
+    <br>
+    <div style="display: flex; justify-content: center; align-items: center">
+        <form action="{{ url_for('user_pages.reset_confidences') }}" method="post">
+            <button type="submit" class="btn btn-danger" style="width: 200px">RESET CONFIDENCES</button>
+        </form>
+    </div>
+    
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    // ALL
+    const confidenceCounts = {{ confidence_counts | tojson }};
+    const totalQuestions = {{ total_questions }};
+    const labels = Object.keys(confidenceCounts);
+    
+    const data = {
+        labels: labels,
+        datasets: [{
+            label: 'Confidence Levels',
+            data: Object.values(confidenceCounts),
+            backgroundColor: ['rgba(27, 38, 241, 0.8)', 'rgba(27, 38, 241, 0.8)', 'rgba(27, 38, 241, 0.8)'],
+            borderColor: ['rgba(27, 38, 241, 1)', 'rgba(27, 38, 241, 1)', 'rgba(27, 38, 241, 1)'],
+            borderWidth: 1
+        }]
+    };
+    const config = {
+        type: 'bar',
+        data: data,
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: totalQuestions
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Quiz Confidence Results - Overall',
+                    font: {
+                        size: 20
+                    },
+                    padding: {
+                        top: 10,
+                        bottom: 30
+                    }
+                }
+            }
+        }
+    };
+    
+    const resultsBarChart = new Chart(
+        document.getElementById('resultsBarChart'),
+        config
+    );
+    
+    // BY TIER
+    const confidenceCountsTiers = {{ confidence_counts_tiers | tojson }};
+    const categoriesTiers = Object.keys(confidenceCountsTiers);
+    const levelsTiers = {{ levels_tiers | tojson }};
+    
+    const dataTiers = {
+        labels: categoriesTiers,
+        datasets: levelsTiers.map((level, index) => ({
+            label: level,
+            data: categoriesTiers.map(category => confidenceCountsTiers[category][level] || 0),
+            backgroundColor: `rgba(${27 + index * 60}, 38, 241, 0.8)`,
+            borderColor: `rgba(${27 + index * 60}, 38, 241, 1)`,
+            borderWidth: 1
+        }))
+    };
+    const configTiers = {
+        type: 'bar',
+        data: dataTiers,
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: totalQuestions,
+                    stacked: true,
+                },
+                x: {
+                    stacked: true
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true
+                },
+                title: {
+                    display: true,
+                    text: 'Quiz Confidence Results - By Tier',
+                    font: {
+                        size: 20
+                    },
+                    padding: {
+                        top: 10,
+                        bottom: 30
+                    }
+                }
+            }
+        }
+    };
+    
+    const resultsBarChartStackedTier = new Chart(
+        document.getElementById('resultsBarChartStackedTier'),
+        configTiers
+    );
+    
+    // BY TOPIC
+    const confidenceCountsTopics = {{ confidence_counts_topics | tojson }};
+    const categoriesTopics = Object.keys(confidenceCountsTopics);
+    const levelsTopics = {{ levels_topics | tojson }};
+    
+    const dataTopics = {
+        labels: categoriesTopics,
+        datasets: levelsTopics.map((level, index) => ({
+            label: level,
+            data: categoriesTopics.map(category => confidenceCountsTopics[category][level] || 0),
+            backgroundColor: `rgba(${27 + index * 60}, 38, 241, 0.8)`,
+            borderColor: `rgba(${27 + index * 60}, 38, 241, 1)`,
+            borderWidth: 1
+        }))
+    };
+    const configTopics = {
+        type: 'bar',
+        data: dataTopics,
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: totalQuestions,
+                    stacked: true,
+                },
+                x: {
+                    stacked: true
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true
+                },
+                title: {
+                    display: true,
+                    text: 'Quiz Confidence Results - By Topic',
+                    font: {
+                        size: 20
+                    },
+                    padding: {
+                        top: 10,
+                        bottom: 30
+                    }
+                }
+            }
+        }
+    };
+    
+    const resultsBarChartStackedTopic = new Chart(
+        document.getElementById('resultsBarChartStackedTopic'),
+        configTopics
+    );
+    
+    // Event Listener
+    document.getElementById('chartFilter').addEventListener('change', (event) => {
+        const filter = event.target.value;
+        
+        document.getElementById('resultsBarChart').style.display = 'none';
+        document.getElementById('resultsBarChartStackedTier').style.display = 'none';
+        document.getElementById('resultsBarChartStackedTopic').style.display = 'none';
+        
+        if (filter === 'all') {
+                document.getElementById('resultsBarChart').style.display = 'block';
+            } else if (filter === 'tier') {
+                document.getElementById('resultsBarChartStackedTier').style.display = 'block';
+            } else if (filter === 'topic') {
+                document.getElementById('resultsBarChartStackedTopic').style.display = 'block';
+            }
+        });
+</script>
+
+{% endblock %}

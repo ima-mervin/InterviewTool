@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="container">
+        <h1>Login Account</h1>
+    </div>
+    
+    {% if get_flashed_messages()|length > 0 %}
+
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    
+            {% for message in get_flashed_messages() %}
+                <strong>{{message}}</strong>
+            {% endfor %}
+        
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endif %}
+    
+    <div class="container">
+    <div id="outer" style="display: flex; justify-content: center;">
+    <div id="inner" style="width: 60%;">
+    <div class="form-group p-3 mb-2 bg-body-secondary rounded">
+        <form class='form-group' method='POST'>
+            {{ form.hidden_tag() }}
+            <div class='form-group'>
+                {{form.username.label(class="form-control-label")}}
+                {{form.username(class="form-control text-bg-light p-3")}}
+            </div>
+            <br>
+            <div class='form-group'>
+                {{form.password.label(class="form-control-label")}}
+                {{form.password(class="form-control text-bg-light p-3")}}
+            </div>
+            <br>
+            <div class='form-group d-grid gap-2 col-6 mx-auto'>
+                {{form.submit(class="btn btn-primary")}}
+            </div>
+        </form>
+        <br>
+        <div class="container">
+            <div style="display: flex; justify-content: center;">
+                <a href="{{url_for('user_pages.user_register')}}" class="btn btn-primary">Create Account</a>
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <br>
+{% endblock %}

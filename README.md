@@ -6,17 +6,19 @@ Framework and instructions to test and deploy the application.
 
 - [Set Up](#set-up)
 - [Libraries](#libraries)
+- [Flask Application Basics](#flask-application-basics)
 - [File Descriptions](#file-descriptions)
 - [Script Descriptions](#script-descriptions)
 
 ## Set Up
 
-### Repository Steps
+### Repository Connection via Terminal/Command Line
 
 **NOTES**:
 
-- Should only need to fork and clone the repository once.
-- Use `git pull` to update repository.
+- Should only need to fork and clone the repository once *(steps 1 and 2)*.
+- Branches will also only needed to be created once *(step 3)*.
+- Use `git pull` to update repository *(step 9)*.
 - Commit succinctly and be descriptive in commit messages.
 - Ensure correct branch.
 
@@ -36,26 +38,79 @@ Framework and instructions to test and deploy the application.
 
 6. **Staging**: either stage all changes at once or add files individually:
 
-    All: `git add .`
-
-    Individually: `git add <filename>`
+    - All: `git add .`
+    - Individually: `git add <filename>`
 
 7. **Committing**: either commit message directly or use text editor:
 
-    Directly: `git commit -m "<message>"`
-
-    Text Editor:
-    1. `git commit`
-    2. Enter message into text editor, then save and close.
+    - Directly: `git commit -m "<message>"`
+    - Text Editor:
+        1. `git commit`
+        2. Enter commit message into editor $\rightarrow$ save $\rightarrow$ close editor
 
 8. **Push Changes**: send the changes to the GitHub Repository:
 
-    `git push origin <branch-name>`
+    - main Branch: `git push origin main`
+    - Specific Branch: `git push origin <branch-name>`
 
-9. **Update Repository**: when returning the repository, ensure repository is up to date via:
+9. **Update Repository**: when returning to the repository, ensure repository is up to date via:
 
-    `git pull`
+    - Main Branch: `git pull origin main`
+    - Specific Branch: `git pull origin <branch-name>`
 
+### Virtual Environment
+
+**Flask Applications are traditionally created within virtual environments. However, the Flask Application will be deployed via this GitHub Repository, which will run on the dependences in `requirements.txt` and `runtime.txt`. Therefore, a virtual environment may not be fully necessary.**
+
+Traditional Virtual Environment:
+
+1. Create Virtual Environment
+2. `pip install -r requirements.txt`
+
+Anaconda Conda Environment:
+
+1. Create Conda Environment
+2. Conda Install the Following:
+
+    ```
+    conda install anaconda::flask
+    conda install anaconda::flask-login
+    conda install anaconda::flask-wtf
+    conda install anaconda::numpy
+    conda install anaconda::pandas
+    conda install conda-forge::matplotlib
+    conda install anaconda::seaborn
+    conda install conda-forge::python-dotenv
+    conda install conda-forge::psycopg2
+    conda install anaconda::alembic
+    conda install anaconda::dnspython
+    conda install conda-forge::idna
+    conda install conda-forge::markupsafe
+    conda install conda-forge::packaging
+    conda install conda-forge::python-dateutil
+    conda install conda-forge::typing_extensions
+    ```
+
+Note that the following packages should be installed through Anaconda's dependency management *(i.e. will likely be already installed as a dependency if trying to install individually)*:
+
+- `blinker` (installed under `flask`)
+- `werkzeug` (installed under `flask`)
+- `itsdangerous` (installed under `flask`)
+- `wtforms` (installed under `flask-wtf`)
+- `pytz` (installed under `pandas`)
+- `tzdata` (installed under `pandas`)
+- `greenlet` (installed under `alembic`)
+- `sqlalchemy` (installed under `alembic`)
+- `mako` (installed under `alembic`)
+- `colorama` (installed as a dependency)
+- `jinja2` (installed as a dependency)
+- `setuptools` (installed as a dependency)
+- `six` (installed as a dependency)
+- `gunicorn` (deployment specific package)
+
+[Table of Contents](#table-of-contents)
+
+## Flask Application Basics
 
 [Table of Contents](#table-of-contents)
 

@@ -64,12 +64,12 @@ Framework and instructions to test and deploy the application.
 
 Traditional Virtual Environment:
 
-1. Create Virtual Environment
+1. Create and Activate Virtual Environment
 2. `pip install -r requirements.txt`
 
 Anaconda Conda Environment:
 
-1. Create Conda Environment
+1. Create and Activate Conda Environment
 2. Conda Install the Following:
 
     ```
@@ -111,6 +111,47 @@ Note that the following packages should be installed through Anaconda's dependen
 [Table of Contents](#table-of-contents)
 
 ## Flask Application Basics
+
+### File Structure
+
+```
+- interview_tool (main folder)
+    - .env
+    - .gitignore
+    - app.py
+    - requirements.txt
+    - interview_tool (components folder)
+        - core (folder with core pages' view functions)
+        - error_pages (folder with error pages' view functions)
+        - quiz_pages (folder with quiz pages' view functions)
+        - user_pages (folder with user pages' view functions)
+        - static (folder for images and css file)
+        - templates (folder with page html files)
+            - base.html (layout of the application including javascript package designations)
+            - index.html (home page)
+            - info.html (about page)
+            - ...folders for html pages of specific groups...
+        - __init__.py (application specifications including blueprints and database connections)
+        - models.py (classes and functions for database objects)
+```
+
+### Blueprints
+
+Blueprints allow the Flask application and functionalities to be created in a modular manner, linking `html` pages and `view.py` files. Take the **quiz_pages** view functions and html pages for example.
+
+- Specify Blueprint with Main Application: `interview_tool > interview_tool > __init.py__`:
+    ```
+    from interview_tool.quiz_pages.views import quiz_pages
+    app.register_blueprint(quiz_pages)
+    ```
+- Folder with View Functions: `interview_tool > interview_tool > quiz_pages`:
+    - Requires **blank** `__init__.py` file
+    - `forms.py` file for connecting forms associated with quiz_pages
+    - `views.py` file for connecting actions associated with quiz_pages
+- Forms: `interview_tool > interview_tool > quiz_pages > forms.py`:
+    ```
+    
+    ```
 
 [Table of Contents](#table-of-contents)
 

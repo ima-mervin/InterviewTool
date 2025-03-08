@@ -135,9 +135,15 @@ Note that the following packages should be installed through Anaconda's dependen
         - models.py (classes and functions for database objects)
 ```
 
+Once the file structure is local, `cd` into main folder and run:
+
+    `python app.py`
+
+This will produce a url which is locally running to preview the web application.
+
 ### Blueprints
 
-Blueprints allow the Flask application and functionalities to be created in a modular manner, linking `html` pages and `view.py` files. Take the **quiz_pages** view functions and html pages for example.
+Blueprints allow the Flask application and functionalities to be created in a modular manner, linking `html` pages and `view.py` files. Take the **quiz_pages** view functions and html pages for example:
 
 - Specify Blueprint with Main Application: `interview_tool > interview_tool > __init.py__`:
     ```
@@ -148,10 +154,96 @@ Blueprints allow the Flask application and functionalities to be created in a mo
     - Requires **blank** `__init__.py` file
     - `forms.py` file for connecting forms associated with quiz_pages
     - `views.py` file for connecting actions associated with quiz_pages
-- Forms: `interview_tool > interview_tool > quiz_pages > forms.py`:
+- Forms (optional - can create manual forms through html pages): `interview_tool > interview_tool > quiz_pages > forms.py`:
     ```
-    
+    from flask_wtf import FlaskForm
+    from wtforms import SubmitField, SelectMultipleField, IntegerField, BooleanField
+
+    # quiz setup
+    class QuizSetupForm(FlaskForm):
+        # choose topics
+        topic_selection = SelectMultipleField(...)
+        
+        # choose tiers
+        tier_selection = SelectMultipleField(...)
+
+        # choose confidence
+        confidence_selection = SelectMultipleField(...)
+
+        # choose number of questions
+        count_selection = IntegerField(...)
+
+        # show topic and tier information
+        show_specifics = BooleanField(...)
+        
+        # submit
+        submit = SubmitField('Take Quiz')
     ```
+- Views (where the magic happens): `interview_tool > interview_tool > quiz_pages > views.py`:
+    ```
+    from flask import Blueprint, render_template, redirect, url_for, request
+    quiz_pages = Blueprint('quiz_pages', __name__)
+    from interview_tool.quiz_pages.forms import QuizSetupForm
+    from interview_tool import connect_db
+
+    # generic functions can be written as normal (or written on main __init__.py file and imported - "from interview_tool import ...")
+    # page specific functions should be written with wrappers
+
+    # render quiz setup page
+    @quiz_pages.route('/quiz_pages/quiz_setup.html', methods=['GET', 'POST'])
+    @login_required
+    def load_quiz_setup_page():
+        # load default form
+        form = QuizSetupForm()
+        
+        if form.validate_on_submit():
+            topic_selection = form.topic_selection.data
+            tier_selection = form.tier_selection.data
+            confidence_selection = form.confidence_selection.data
+            count_selection = form.count_selection.data
+            show_specifics = form.show_specifics.data
+            
+            # redirect and pass parameters to quiz page
+            return redirect(url_for('quiz_pages.load_quiz_main_page',
+                                    topics=','.join(topic_selection),
+                                    tiers=','.join(tier_selection),
+                                    confidence=','.join(confidence_selection),
+                                    count=count_selection,
+                                    show_specifics=show_specifics))
+        
+        else:
+            error_messages = form.errors
+            return render_template('quiz_pages/quiz_setup.html',
+                                form=form,
+                                error_messages=error_messages)
+
+    ```
+
+    > `views.py` files can have wrappers for routing, login parameters, and can follow forms and database object models.
+- Links to the Overall HTML page: `interview_tool > interview_tool > quiz_pages > quiz_setup.html`
+    ```
+    {% extends "base.html" %}
+    {% block content %}
+        ... html code here ...
+
+        ... values, variables and data structures passed from views.py through ...
+        {{ passed_variable }}
+
+        ... for loops ...
+        {% for item in items %}
+            ... operations ...
+        {% endfor %}
+
+    {% endblock %}
+    ```
+
+    > Extends the `base.html` page with the `jinja2` module, specifically for html content blocks and javascript script blocks. See [Jinja Documentation](https://jinja.palletsprojects.com/en/stable/templates/) for futher context. Also see `interview_tool > interview_tool > quiz_pages > quiz_results.html` and `interview_tool > interview_tool > user_pages > user_profile.html` for javascript blocks with chatjs examples.
+
+### Helpful Documentation
+
+- [Jinja Documentation](https://jinja.palletsprojects.com/en/stable/templates/): template design, loop and conditionals within html.
+- [Bootstrap Documentation](https://getbootstrap.com/docs/5.3/getting-started/introduction/): beautify the html.
+- [Bootswatch CSS Scripts](https://bootswatch.com/): where the css file originated.
 
 [Table of Contents](#table-of-contents)
 

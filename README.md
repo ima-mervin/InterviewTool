@@ -74,39 +74,17 @@ Anaconda Conda Environment:
 
     ```
     conda install anaconda::flask
+    conda install anaconda::psycopg2 (or "conda install -c conda-forge psycopg2" if error)
+    conda install conda-forge::python-dotenv
     conda install anaconda::flask-login
     conda install anaconda::flask-wtf
     conda install anaconda::numpy
     conda install anaconda::pandas
-    conda install conda-forge::matplotlib
-    conda install anaconda::seaborn
-    conda install conda-forge::python-dotenv
-    conda install conda-forge::psycopg2
-    conda install anaconda::alembic
-    conda install anaconda::dnspython
-    conda install conda-forge::idna
-    conda install conda-forge::markupsafe
-    conda install conda-forge::packaging
-    conda install conda-forge::python-dateutil
-    conda install conda-forge::typing_extensions
+    conda install anaconda::wtforms
+    conda install conda-forge::email_validator
     ```
 
-Note that the following packages should be installed through Anaconda's dependency management *(i.e. will likely be already installed as a dependency if trying to install individually)*:
-
-- `blinker` (installed under `flask`)
-- `werkzeug` (installed under `flask`)
-- `itsdangerous` (installed under `flask`)
-- `wtforms` (installed under `flask-wtf`)
-- `pytz` (installed under `pandas`)
-- `tzdata` (installed under `pandas`)
-- `greenlet` (installed under `alembic`)
-- `sqlalchemy` (installed under `alembic`)
-- `mako` (installed under `alembic`)
-- `colorama` (installed as a dependency)
-- `jinja2` (installed as a dependency)
-- `setuptools` (installed as a dependency)
-- `six` (installed as a dependency)
-- `gunicorn` (deployment specific package)
+Ultimately, the conda environment manages dependencies and will install additional packages along with these. Use `conda show` in the terminal or command line **with the environment activated** to view the additional dependencies.
 
 [Table of Contents](#table-of-contents)
 
@@ -248,6 +226,36 @@ Blueprints allow the Flask application and functionalities to be created in a mo
 [Table of Contents](#table-of-contents)
 
 ## Libraries
+
+A conda environment was used which manages dependencies. These packages were specifically installed within that conda environment:
+
+- `Flask`: lightweight web framework for Python that allows building of web applications.
+    - [Documentation](https://flask.palletsprojects.com/en/stable/)
+    - [Anaconda Page](https://anaconda.org/anaconda/flask)
+- `psycopg2`: PostgreSQL adapter for the Python programming language, allowing connections and database operations.
+    - [Documentation](https://www.psycopg.org/docs/)
+    - [Anaconda Page](https://anaconda.org/anaconda/psycopg2)
+- `python-dotenv`: manages environment variables within Python applications, loads variables from `.env` files.
+    - [Documentation](https://saurabh-kumar.com/python-dotenv/)
+    - [Anaconda Page](https://anaconda.org/conda-forge/python-dotenv)
+- `Flask-Login`: Flask extensions which provides user session management, including logging in, logging out, and remembering users' sessions.
+    - [Documentation](https://flask-login.readthedocs.io/en/latest/)
+    - [Anaconda Page](https://anaconda.org/anaconda/flask-login)
+- `Flask-WTF`: Flask extensions which integrates Flask with WTForms, a flexible form validation and rendering library for Python which simplifies the process of creating and handling web forms.
+    - [Documentation](https://flask-wtf.readthedocs.io/en/1.2.x/)
+    - [Anaconda Page](https://anaconda.org/anaconda/flask-wtf)
+- `numpy`: fundamental library for numerical computing in Python providing support for large, multi-dimensional arrays and matrices.
+    - [Documentation](https://numpy.org/doc/stable/reference/)
+    - [Anaconda Page](https://anaconda.org/anaconda/numpy)
+- `pandas`: powerful and flexible library for data manipulation and analysis using data structures such as dataframes and series.
+    - [Documentation](https://pandas.pydata.org/pandas-docs/version/2.2.3/index.html)
+    - [Anaconda Page](https://anaconda.org/anaconda/pandas)
+- `WTForms`: a flexible form validation and rendering library for Python which simplifies the process of creating and handling web forms.
+    - [Documentation](https://wtforms.readthedocs.io/en/3.2.x/)
+    - [Anaconda Page](https://anaconda.org/anaconda/wtforms)
+- `email_validator`: validates email addresses, ensuring syntactical and domain correctness.
+    - [Documentation](https://github.com/JoshData/python-email-validator)
+    - [Anaconda Page](https://anaconda.org/conda-forge/email_validator)
 
 [Table of Contents](#table-of-contents)
 

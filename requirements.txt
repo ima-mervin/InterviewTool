@@ -13,3 +13,4 @@ psycopg2==2.9.9
 pandas==2.2.3
 numpy==2.2.2
 cryptography==44.0.1
+gunicorn==23.0.0

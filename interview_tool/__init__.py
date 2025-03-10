@@ -12,15 +12,19 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
 
 # database secret key
 load_dotenv()
+pgname = os.getenv('PGNAME')
+pguser = os.geten('PGUSER')
 pgpw = os.getenv('PGPW')
+pghost = os.getenv('PGHOST')
+pgport = os.getenv('PGPORT')
 
 ### database setup ###
 # database parameters
-DATABASE = {'dbname': 'interview_tool_v2',
-            'user': 'postgres',
+DATABASE = {'dbname': pgname,
+            'user': pguser,
             'password': pgpw,
-            'host': 'localhost',
-            'port': '5432'}
+            'host': pghost,
+            'port': pgport}
 
 # function to connect to database
 def connect_db():

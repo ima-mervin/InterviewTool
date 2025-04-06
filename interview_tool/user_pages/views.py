@@ -2,7 +2,7 @@
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_user, current_user, logout_user, login_required
 user_pages = Blueprint('user_pages', __name__)
-from interview_tool.user_pages.forms import UserRegistrationForm, UserLoginForm
+from interview_tool.user_pages.forms import UserRegistrationForm, UserLoginForm, UserUpdateForm
 from interview_tool import connect_db
 from datetime import date
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -16,7 +16,7 @@ def apply_confidences(reset=False):
     Use Cases:
         - "Account Creation"
         - "New Questions Added":
-            - update manually
+            - update manua
             - update on login
         - "User Reset" when reset==True
     '''
@@ -170,7 +170,108 @@ def user_login():
         
     return render_template('user_pages/user_login.html',
                            form=form)
+                           
+@user_pages.route('/user_pages/user_settings.html', methods=['GET', 'POST'])
+@login_required
+def user_settings_page():
+    form = UserUpdateForm()
 
+    # Pre-populate form with current user data
+    if request.method == 'GET':
+        form.name_first.data = current_user.name_first
+        form.name_last.data = current_user.name_last
+        form.email.data = current_user.email
+        form.school.data = current_user.school
+
+        # For MultipleSelectField we need to convert from string to list
+        if current_user.job_titles:
+            # Handle different formats - if it's already a list, use it directly
+            if isinstance(current_user.job_titles, list):
+                form.job_titles.data = current_user.job_titles
+            # If it's a string but in PostgreSQL array format "{value1,value2}" strip the braces
+            elif current_user.job_titles.startswith('{') and current_user.job_titles.endswith('}'):
+                form.job_titles.data = current_user.job_titles[1:-1].split(',')
+            # Otherwise, it's a comma-separated string
+            else:
+                form.job_titles.data = current_user.job_titles.split(',')
+
+    # Process form submission for user update
+    if form.validate_on_submit() and 'update' in request.form:
+        # Update user object in memory
+        current_user.name_first = form.name_first.data
+        current_user.name_last = form.name_last.data
+        current_user.email = form.email.data
+        current_user.school = form.school.data
+        
+        # Format the job_titles as a PostgreSQL array string
+        job_titles_array = "{" + ",".join(form.job_titles.data) + "}"
+        current_user.job_titles = job_titles_array  # Store in PostgreSQL array format
+
+        # Update the database
+        conn = connect_db()
+        cur = conn.cursor()
+        cur.execute('''
+            UPDATE users 
+            SET name_first=%s, name_last=%s, email=%s, school=%s, job_titles=%s 
+            WHERE id=%s
+        ''', (
+            current_user.name_first, 
+            current_user.name_last, 
+            current_user.email, 
+            current_user.school, 
+            current_user.job_titles,  # Now in correct PostgreSQL array format
+            current_user.id
+        ))
+        conn.commit()
+        cur.close()
+        conn.close()
+
+        flash('Your account has been updated!', 'success')
+        return redirect(url_for('user_pages.user_settings_page'))
+
+    return render_template('user_pages/user_settings.html', form=form)
+
+# Add this new route to your user_pages/views.py file
+@user_pages.route('/user_pages/delete_account', methods=['POST'])
+@login_required
+def delete_account():
+    # Verify password before deletion
+    confirm_password = request.form.get('confirm_password')
+    
+    # Verify password is correct
+    if not check_password_hash(current_user.password, confirm_password):
+        flash('Incorrect password. Account deletion cancelled.', 'danger')
+        return redirect(url_for('user_pages.user_settings_page'))
+    
+    user_id = current_user.id
+    
+    # Connect to database
+    conn = connect_db()
+    cur = conn.cursor()
+    
+    try:
+        # First delete related data in users_questions table (foreign key constraints)
+        cur.execute('DELETE FROM users_questions WHERE user_id=%s', (user_id,))
+        
+        # Then delete the user account
+        cur.execute('DELETE FROM users WHERE id=%s', (user_id,))
+        
+        # Commit the changes
+        conn.commit()
+        
+        # Log the user out
+        logout_user()
+        
+        flash('Your account has been permanently deleted.', 'success')
+        return redirect(url_for('core.index'))
+    except Exception as e:
+        conn.rollback()
+        flash(f'Error deleting account: {str(e)}', 'danger')
+        return redirect(url_for('user_pages.user_settings_page'))
+    finally:
+        cur.close()
+        conn.close()
+        
 # update confidences
 @user_pages.route('/user_pages/update_question_confidences', methods=['POST'])
 @login_required
@@ -242,11 +343,6 @@ def user_profile():
                            levels_topics=levels_topics,
                            total_questions=total_questions)
 
-# settings page
-@user_pages.route('/user_pages/user_settings.html', methods=['GET', 'POST'])
-@login_required
-def user_settings():
-    return render_template('user_pages/user_settings.html')
 
 # logout user
 @user_pages.route('/user_pages/user_logout.html', methods=['GET', 'POST'])
@@ -255,4 +351,3 @@ def user_logout():
     logout_user()
     flash('Successfully Logged Out.', 'success')
     return redirect(url_for('core.index'))
-

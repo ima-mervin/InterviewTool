@@ -1,19 +1,153 @@
 {% extends "base.html" %}
-{% block content %}
-    <div class="container">
-        <h1>Settings</h1>
-    </div>
-    
-    {% if get_flashed_messages()|length > 0 %}
 
-        <div class="alert alert-warning alert-dismissible fade show" role="alert">
-    
-            {% for message in get_flashed_messages() %}
-                <strong>{{message}}</strong>
-            {% endfor %}
-        
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3>Account Settings</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Flash messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <!-- Updated for Bootstrap 5 -->
+                    <ul class="nav nav-tabs" id="settingsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="update-tab" data-bs-toggle="tab" data-bs-target="#update" type="button" role="tab" aria-controls="update" aria-selected="true">Update Profile</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="delete-tab" data-bs-toggle="tab" data-bs-target="#delete" type="button" role="tab" aria-controls="delete" aria-selected="false">Delete Account</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-4" id="settingsTabContent">
+                        <!-- Update Profile Tab -->
+                        <div class="tab-pane fade show active" id="update" role="tabpanel" aria-labelledby="update-tab">
+                            <form method="POST" action="{{ url_for('user_pages.user_settings_page') }}">
+                                {{ form.hidden_tag() }}
+                                
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.name_first.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.name_first(class="form-control") }}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.name_last.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.name_last(class="form-control") }}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.email.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.email(class="form-control") }}
+                                        {% if form.email.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.email.errors %}
+                                                    <span>{{ error }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.school.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.school(class="form-control") }}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.job_titles.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.job_titles(class="form-control", size=10) }}
+                                        <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple options</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.password.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.password(class="form-control") }}
+                                        <small class="form-text text-muted">Leave blank to keep current password</small>
+                                        {% if form.password.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.password.errors %}
+                                                    <span>{{ error }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.password_confirm.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.password_confirm(class="form-control") }}
+                                        {% if form.password_confirm.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.password_confirm.errors %}
+                                                    <span>{{ error }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3 row">
+                                    <div class="col-sm-9 offset-sm-3">
+                                        <button type="submit" name="update" class="btn btn-primary">Update Account</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Delete Account Tab -->
+                        <div class="tab-pane fade" id="delete" role="tabpanel" aria-labelledby="delete-tab">
+                            <div class="alert alert-danger">
+                                <h4 class="alert-heading">Warning!</h4>
+                                <p>Deleting your account is permanent and cannot be undone. All your data, including question progress and confidence ratings, will be removed.</p>
+                            </div>
+                            
+                            <form method="POST" action="{{ url_for('user_pages.delete_account') }}">
+                                {{ form.hidden_tag() }}
+                                <div class="mb-3">
+                                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                                    <small class="text-muted">Enter your current password to confirm deletion</small>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-danger">Delete Account</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    {% endif %}
-    
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Make sure the tabs work with Bootstrap 5
+    document.addEventListener('DOMContentLoaded', function() {
+        // The tabs should work automatically with Bootstrap 5's data-bs-toggle
+    });
+</script>
 {% endblock %}

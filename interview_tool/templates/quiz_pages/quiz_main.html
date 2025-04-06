@@ -11,7 +11,9 @@
     <br>
     <div class="container">
         <p><strong>Selected Topics:</strong> {{ str_topics }} </p>
+        <!--
         <p><strong>Selected Tiers:</strong> {{ str_tiers }}</p>
+        -->
         <p><strong>Selected Confidence Levels:</strong> {{ str_confidences }}</p>
         <p><strong>Questions Requested:</strong> {{ count }}</p>
         <p><strong>Questions Available:</strong> {{ count_actual }}</p>
@@ -28,7 +30,10 @@
                         <h3>Question {{ i+1 }}</h3>
                     </div>
                     <div class="col" align="right">
+                    <!-- ck - removing tiers info - 4-6-2025
                         <p><strong>Topic:</strong> {{ bool_topics[i] }}</p><p><strong>Tier:</strong> {{ bool_tiers[i] }}</p>
+                    -->
+                        <p><strong>Topic:</strong> {{ bool_topics[i] }}</p>
                     </div>
                 </div>
             </div>

@@ -19,7 +19,7 @@ class QuizSetupForm(FlaskForm):
     count_selection = IntegerField('Number of Questions', default=5)
     
     # show topic and tier information
-    show_specifics = BooleanField('Show Question Topics and Tiers')
+    show_specifics = BooleanField('Show Question Topics')
     
     # submit
     submit = SubmitField('Take Quiz')

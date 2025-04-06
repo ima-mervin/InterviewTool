@@ -32,15 +32,10 @@
             <div class="col">
                 <select id="chartFilter">
                     <option value="all">All</option>
-                    <!-- ck - commented out tiers information - 4-6-2025
-                    <option value="tier">By Tier</option>
-                    -->
+                    <!-- ck - commented out tiers information - 4-6-2025 -->
                     <option value="topic">By Topic</option>
                 </select>
                 <canvas id="resultsBarChart"></canvas>
-                <!--
-                <canvas id="resultsBarChartStackedTier" style="display: none;"></canvas>
-                -->
                 <canvas id="resultsBarChartStackedTopic" style="display: none;"></canvas>
             </div>
         </div>
@@ -113,60 +108,8 @@
         document.getElementById('resultsBarChart'),
         config
     );
-    /*
-    // BY TIER
-    const confidenceCountsTiers = {{ confidence_counts_tiers | tojson }};
-    const categoriesTiers = Object.keys(confidenceCountsTiers);
-    const levelsTiers = {{ levels_tiers | tojson }};
     
-    const dataTiers = {
-        labels: categoriesTiers,
-        datasets: levelsTiers.map((level, index) => ({
-            label: level,
-            data: categoriesTiers.map(category => confidenceCountsTiers[category][level] || 0),
-            backgroundColor: `rgba(${27 + index * 60}, 38, 241, 0.8)`,
-            borderColor: `rgba(${27 + index * 60}, 38, 241, 1)`,
-            borderWidth: 1
-        }))
-    };
-    const configTiers = {
-        type: 'bar',
-        data: dataTiers,
-        options: {
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: totalQuestions,
-                    stacked: true,
-                },
-                x: {
-                    stacked: true
-                }
-            },
-            plugins: {
-                legend: {
-                    display: true
-                },
-                title: {
-                    display: true,
-                    text: 'Quiz Confidence Results - By Tier',
-                    font: {
-                        size: 20
-                    },
-                    padding: {
-                        top: 10,
-                        bottom: 30
-                    }
-                }
-            }
-        }
-    };
-    
-    const resultsBarChartStackedTier = new Chart(
-        document.getElementById('resultsBarChartStackedTier'),
-        configTiers
-    );
-    */
+    //TIER REMOVED
     
     // BY TOPIC
     const confidenceCountsTopics = {{ confidence_counts_topics | tojson }};
@@ -226,17 +169,10 @@
         const filter = event.target.value;
         
         document.getElementById('resultsBarChart').style.display = 'none';
-        /*
-        document.getElementById('resultsBarChartStackedTier').style.display = 'none';
-        */
         document.getElementById('resultsBarChartStackedTopic').style.display = 'none';
         
         if (filter === 'all') {
                 document.getElementById('resultsBarChart').style.display = 'block';
-            /*    
-            } else if (filter === 'tier') {
-                document.getElementById('resultsBarChartStackedTier').style.display = 'block';
-            */
             } else if (filter === 'topic') {
                 document.getElementById('resultsBarChartStackedTopic').style.display = 'block';
             }

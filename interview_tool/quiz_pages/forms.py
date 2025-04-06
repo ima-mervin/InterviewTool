@@ -9,11 +9,7 @@ class QuizSetupForm(FlaskForm):
                                                              ('ml', 'Machine Learning'),
                                                              ('dsa', 'Data Structures and Algorithms')],
                                           default=['stats', 'prob', 'ml', 'dsa'])
-    # choose tiers
-    tier_selection = SelectMultipleField('Tiers', choices=[('beginner', 'Beginner'),
-                                                           ('intermediate', 'Intermediate'),
-                                                           ('advanced', 'Advanced')],
-                                         default=['beginner', 'intermediate', 'advanced'])
+
     # choose confidence
     confidence_selection = SelectMultipleField('Confidence', choices=[('green', 'Green'),
                                                                       ('yellow', 'Yellow'),
@@ -27,5 +23,3 @@ class QuizSetupForm(FlaskForm):
     
     # submit
     submit = SubmitField('Take Quiz')
-
-    

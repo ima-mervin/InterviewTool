@@ -13,7 +13,6 @@ import pandas as pd
 def create_maps():
     topics_map = {'stats': 'Statistics', 'prob': 'Probability', 'ml': 'Machine Learning', 'dsa': 'Data Structures and Algorithms'}
     # ck - removing tiers info - 4-6-2025
-    # tiers_map = {'beginner': 'Beginner', 'intermediate': 'Intermediate', 'advanced': 'Advanced'}
     confidences_map = {'green': 'Correct', 'yellow': 'Shaky', 'red': 'Incorrect'}
     
     return topics_map, confidences_map
@@ -22,7 +21,6 @@ def create_maps():
 def unabbreviate(map_type, map_list):
     # create maps
     topics_map, confidences_map = create_maps()
-    # overall_map = {'topics': topics_map, 'tiers': tiers_map, 'confidences': confidences_map}
     overall_map = {'topics': topics_map, 'confidences': confidences_map}
     
     # apply maps
@@ -40,7 +38,6 @@ def load_quiz_setup_page():
     
     if form.validate_on_submit():
         topic_selection = form.topic_selection.data
-        # tier_selection = form.tier_selection.data
         confidence_selection = form.confidence_selection.data
         count_selection = form.count_selection.data
         show_specifics = form.show_specifics.data
@@ -48,7 +45,6 @@ def load_quiz_setup_page():
         # redirect and pass parameters to quiz page
         return redirect(url_for('quiz_pages.load_quiz_main_page',
                                 topics=','.join(topic_selection),
-                                # tiers=','.join(tier_selection),
                                 confidence=','.join(confidence_selection),
                                 count=count_selection,
                                 show_specifics=show_specifics))
@@ -65,7 +61,6 @@ def load_quiz_setup_page():
 def load_quiz_main_page():
     # get parameters from quiz setup
     topics = request.args.get('topics').split(',')
-    # tiers = request.args.get('tiers').split(',')
     confidence = request.args.get('confidence').split(',')
     count = int(request.args.get('count'))
     show_specifics = request.args.get('show_specifics')
@@ -78,14 +73,13 @@ def load_quiz_main_page():
     cur.execute('SELECT * FROM users_questions WHERE user_id=%s', (user_id,))
     user_data = cur.fetchall()
     # question table
-    cur.execute('SELECT * FROM questions')
+    cur.execute('SELECT id, topic, question, answer FROM questions')
     question_data = cur.fetchall()
     cur.close()
     conn.close()
     
     # turn database pull into dataframes
     df_confidence = pd.DataFrame(user_data, columns=['user_id', 'question_id', 'confidence'])
-    # df_questions = pd.DataFrame(question_data, columns=['question_id', 'topic', 'tier', 'question', 'answer'])
     df_questions = pd.DataFrame(question_data, columns=['question_id', 'topic', 'question', 'answer'])
     
     # merge dataframes
@@ -93,7 +87,6 @@ def load_quiz_main_page():
     
     # subset dataframe
     df_subset = df[(df['topic'].isin(topics)) &
-                   # (df['tier'].isin(tiers)) &
                    (df['confidence'].isin(confidence))]
     
     # account for subset size
@@ -108,34 +101,26 @@ def load_quiz_main_page():
     card_questions = cards_deal['question'].tolist()
     card_answers = cards_deal['answer'].tolist()
     card_topics = cards_deal['topic'].tolist()
-    # card_tiers = cards_deal['tier'].tolist()
     
     # apply mapping to unabbreviate
     str_topics = unabbreviate('topics', card_topics)
-    # str_tiers = unabbreviate('tiers', card_tiers)
     str_confidences = unabbreviate('confidences', confidence)
     bool_topics = str_topics.split(', ')
-    # bool_tiers = str_tiers.split(', ')
-    print(str_topics)
+    # print(str_topics)
     
     return render_template('quiz_pages/quiz_main.html',
                            topics=topics,
-                           # tiers=tiers,
                            confidence=confidence,
                            count=count,
                            card_ids=card_ids,
                            card_questions=card_questions,
                            card_answers=card_answers,
                            card_topics=card_topics,
-                           # card_tiers=card_tiers,
                            show_specifics=show_specifics,
                            str_topics=str_topics,
-                           # str_tiers=str_tiers,
                            str_confidences=str_confidences,
                            count_actual=count_actual,
-                           bool_topics=bool_topics
-                           # bool_tiers=bool_tiers
-                           )
+                           bool_topics=bool_topics)
 
 # render results page
 @quiz_pages.route('/quiz_pages/quiz_results.html', methods=['GET', 'POST'])
@@ -149,14 +134,13 @@ def load_quiz_results_page():
     cur.execute('SELECT * FROM users_questions WHERE user_id=%s', (user_id,))
     user_data = cur.fetchall()
     # question table
-    cur.execute('SELECT * FROM questions')
+    cur.execute('SELECT id, topic, question, answer FROM questions')
     question_data = cur.fetchall()
     cur.close()
     conn.close()
     
     # turn database pull into dataframes
     df_confidence = pd.DataFrame(user_data, columns=['user_id', 'question_id', 'confidence'])
-    # df_questions = pd.DataFrame(question_data, columns=['question_id', 'topic', 'tier', 'question', 'answer'])
     df_questions = pd.DataFrame(question_data, columns=['question_id', 'topic', 'question', 'answer'])
     
     # merge dataframes
@@ -171,11 +155,9 @@ def load_quiz_results_page():
         chart_results['confidence'].append(value)
         
     # maps for renaming maps
-    # topics_map, tiers_map, confidences_map = create_maps()
     topics_map, confidences_map = create_maps()
     
     # merge results in
-    # chart_results_all = pd.merge(df[['question_id', 'topic', 'tier']], pd.DataFrame(chart_results), on='question_id')
     chart_results_all = pd.merge(df[['question_id', 'topic']], pd.DataFrame(chart_results), on='question_id')
     
     # update database
@@ -190,19 +172,15 @@ def load_quiz_results_page():
     
     # renaming for results
     chart_results_all['topic'].replace(topics_map, inplace=True)
-    # chart_results_all['tier'].replace(tiers_map, inplace=True)
     chart_results_all['confidence'].replace(confidences_map, inplace=True)
     
     # prepare results for next page
-    # chart_results_html = chart_results_all[['topic', 'tier', 'confidence']].to_html(classes="table table-striped", index=False, justify='left')
     chart_results_html = chart_results_all[['topic', 'confidence']].to_html(classes="table table-striped", index=False, justify='left')
     
     # overall counts
     confidence_counts = chart_results_all['confidence'].value_counts().to_dict()
-    # confidence_counts_tiers = chart_results_all.groupby('confidence')['tier'].value_counts().unstack(fill_value=0).to_dict(orient='index')
     confidence_counts_topics = chart_results_all.groupby('confidence')['topic'].value_counts().unstack(fill_value=0).to_dict(orient='index')
     categories = chart_results_all['confidence'].unique().tolist()
-    # levels_tiers = chart_results_all['tier'].unique().tolist()
     levels_topics = chart_results_all['topic'].unique().tolist()
     
     # total questions for y-max
@@ -212,10 +190,8 @@ def load_quiz_results_page():
                            results=results,
                            chart_results_html=chart_results_html,
                            confidence_counts=confidence_counts,
-                           # confidence_counts_tiers=confidence_counts_tiers,
                            confidence_counts_topics=confidence_counts_topics,
                            categories=categories,
-                           # levels_tiers=levels_tiers,
                            levels_topics=levels_topics,
                            total_questions=total_questions)
     

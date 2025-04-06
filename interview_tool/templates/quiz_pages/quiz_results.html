@@ -33,12 +33,7 @@
     <br>
     <hr>
     <br>
-    <!-- ck - removing tiers info - 4-6-2025
-    <div class="container">
-        <canvas id="resultsBarChartStackedTier" width="50%" height="20%"></canvas>
-    </div>
-    -->
-    <br>
+    <!-- ck - removing tiers info - 4-6-2025 -->
     <hr>
     <br>
     <div class="container">
@@ -98,62 +93,6 @@
             config
         );
     </script>
-    
-    <!--
-    <script>
-        const confidenceCountsTiers = {{ confidence_counts_tiers | tojson }};
-        const categoriesTiers = Object.keys(confidenceCountsTiers);
-        const levelsTiers = {{ levels_tiers | tojson }};
-        
-        const dataTiers = {
-            labels: categoriesTiers,
-            datasets: levelsTiers.map((level, index) => ({
-                label: level,
-                data: categoriesTiers.map(category => confidenceCountsTiers[category][level] || 0),
-                backgroundColor: `rgba(${27 + index * 60}, 38, 241, 0.8)`,
-                borderColor: `rgba(${27 + index * 60}, 38, 241, 1)`,
-                borderWidth: 1
-            }))
-        };
-        const configTiers = {
-            type: 'bar',
-            data: dataTiers,
-            options: {
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: totalQuestions,
-                        stacked: true,
-                    },
-                    x: {
-                        stacked: true
-                    }
-                },
-                plugins: {
-                    legend: {
-                        display: true
-                    },
-                    title: {
-                        display: true,
-                        text: 'Quiz Confidence Results - By Tier',
-                        font: {
-                            size: 20
-                        },
-                        padding: {
-                            top: 10,
-                            bottom: 30
-                        }
-                    }
-                }
-            }
-        };
-        
-        const resultsBarChartStackedTier = new Chart(
-            document.getElementById('resultsBarChartStackedTier'),
-            configTiers
-        );
-    </script>
-    -->
     
     <script>
         const confidenceCountsTopics = {{ confidence_counts_topics | tojson }};

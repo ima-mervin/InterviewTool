@@ -32,11 +32,15 @@
             <div class="col">
                 <select id="chartFilter">
                     <option value="all">All</option>
+                    <!-- ck - commented out tiers information - 4-6-2025
                     <option value="tier">By Tier</option>
+                    -->
                     <option value="topic">By Topic</option>
                 </select>
                 <canvas id="resultsBarChart"></canvas>
+                <!--
                 <canvas id="resultsBarChartStackedTier" style="display: none;"></canvas>
+                -->
                 <canvas id="resultsBarChartStackedTopic" style="display: none;"></canvas>
             </div>
         </div>
@@ -109,7 +113,7 @@
         document.getElementById('resultsBarChart'),
         config
     );
-    
+    /*
     // BY TIER
     const confidenceCountsTiers = {{ confidence_counts_tiers | tojson }};
     const categoriesTiers = Object.keys(confidenceCountsTiers);
@@ -162,6 +166,7 @@
         document.getElementById('resultsBarChartStackedTier'),
         configTiers
     );
+    */
     
     // BY TOPIC
     const confidenceCountsTopics = {{ confidence_counts_topics | tojson }};
@@ -221,13 +226,17 @@
         const filter = event.target.value;
         
         document.getElementById('resultsBarChart').style.display = 'none';
+        /*
         document.getElementById('resultsBarChartStackedTier').style.display = 'none';
+        */
         document.getElementById('resultsBarChartStackedTopic').style.display = 'none';
         
         if (filter === 'all') {
                 document.getElementById('resultsBarChart').style.display = 'block';
+            /*    
             } else if (filter === 'tier') {
                 document.getElementById('resultsBarChartStackedTier').style.display = 'block';
+            */
             } else if (filter === 'topic') {
                 document.getElementById('resultsBarChartStackedTopic').style.display = 'block';
             }

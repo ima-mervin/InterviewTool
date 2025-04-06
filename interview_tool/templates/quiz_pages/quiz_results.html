@@ -33,9 +33,11 @@
     <br>
     <hr>
     <br>
+    <!-- ck - removing tiers info - 4-6-2025
     <div class="container">
         <canvas id="resultsBarChartStackedTier" width="50%" height="20%"></canvas>
     </div>
+    -->
     <br>
     <hr>
     <br>
@@ -97,6 +99,7 @@
         );
     </script>
     
+    <!--
     <script>
         const confidenceCountsTiers = {{ confidence_counts_tiers | tojson }};
         const categoriesTiers = Object.keys(confidenceCountsTiers);
@@ -150,6 +153,7 @@
             configTiers
         );
     </script>
+    -->
     
     <script>
         const confidenceCountsTopics = {{ confidence_counts_topics | tojson }};

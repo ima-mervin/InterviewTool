@@ -290,10 +290,11 @@ def reset_confidences():
 
 def create_maps():
     topics_map = {'stats': 'Statistics', 'prob': 'Probability', 'ml': 'Machine Learning', 'dsa': 'Data Structures and Algorithms'}
-    tiers_map = {'beginner': 'Beginner', 'intermediate': 'Intermediate', 'advanced': 'Advanced'}
+    # ck - removing tiers info - 4-6-2025
+    # tiers_map = {'beginner': 'Beginner', 'intermediate': 'Intermediate', 'advanced': 'Advanced'}
     confidences_map = {'green': 'Correct', 'yellow': 'Shaky', 'red': 'Incorrect'}
     
-    return topics_map, tiers_map, confidences_map
+    return topics_map, confidences_map
 
 # profile page
 @user_pages.route('/user_pages/user_profile.html', methods=['GET', 'POST'])
@@ -303,20 +304,22 @@ def user_profile():
     user_id = str(current_user.id)
     conn = connect_db()
     cur = conn.cursor()
-    cur.execute('SELECT q.topic, q.tier, uq.confidence FROM questions q INNER JOIN users_questions uq ON q.id=uq.question_id WHERE uq.user_id=%s', (user_id))
-    topic_tier_confidence = cur.fetchall()
+    # cur.execute('SELECT q.topic, q.tier, uq.confidence FROM questions q INNER JOIN users_questions uq ON q.id=uq.question_id WHERE uq.user_id=%s', (user_id))
+    cur.execute('SELECT q.topic, uq.confidence FROM questions q INNER JOIN users_questions uq ON q.id=uq.question_id WHERE uq.user_id=%s', (user_id))
+    # topic_tier_confidence = cur.fetchall()
+    topic_confidence = cur.fetchall()
     cur.close()
     conn.close()
     
     # maps for renaming maps
-    topics_map, tiers_map, confidences_map = create_maps()
+    topics_map, confidences_map = create_maps()
     
     # turn associated data into dataframe
-    df = pd.DataFrame(topic_tier_confidence, columns=['topic', 'tier', 'confidence'])
+    df = pd.DataFrame(topic_confidence, columns=['topic', 'confidence'])
     
     # renaming for results
     df['topic'].replace(topics_map, inplace=True)
-    df['tier'].replace(tiers_map, inplace=True)
+    # df['tier'].replace(tiers_map, inplace=True)
     df['confidence'].replace(confidences_map, inplace=True)
     
     # table to html for results output
@@ -324,10 +327,10 @@ def user_profile():
     
     # overall counts
     confidence_counts = df['confidence'].value_counts().to_dict()
-    confidence_counts_tiers = df.groupby('confidence')['tier'].value_counts().unstack(fill_value=0).to_dict(orient='index')
+    # confidence_counts_tiers = df.groupby('confidence')['tier'].value_counts().unstack(fill_value=0).to_dict(orient='index')
     confidence_counts_topics = df.groupby('confidence')['topic'].value_counts().unstack(fill_value=0).to_dict(orient='index')
     categories = df['confidence'].unique().tolist()
-    levels_tiers = df['tier'].unique().tolist()
+    # levels_tiers = df['tier'].unique().tolist()
     levels_topics = df['topic'].unique().tolist()
     
     # total questions for y-max
@@ -336,10 +339,10 @@ def user_profile():
     return render_template('user_pages/user_profile.html',
                            df_html=df_html,
                            confidence_counts=confidence_counts,
-                           confidence_counts_tiers=confidence_counts_tiers,
+                           # confidence_counts_tiers=confidence_counts_tiers,
                            confidence_counts_topics=confidence_counts_topics,
                            categories=categories,
-                           levels_tiers=levels_tiers,
+                           # levels_tiers=levels_tiers,
                            levels_topics=levels_topics,
                            total_questions=total_questions)
 

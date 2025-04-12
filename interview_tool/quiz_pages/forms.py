@@ -30,10 +30,13 @@ class OpenEndedQuizSetupForm(FlaskForm):
     topic_selection = SelectMultipleField('Topics', choices=[('stats', 'Statistics'),
                                                              ('prob', 'Probability'),
                                                              ('ml', 'Machine Learning'),
-                                                             ('ds&a', 'Data Structures and Algorithms'),
+                                                             ('cs', 'Case Study'),
                                                              ('sql', 'SQL'),
-                                                             ('datascience', 'Data Science')],
-                                          default=['stats', 'prob', 'ml', 'ds&a', 'sql', 'datascience'])
+                                                             ('datascience', 'Data Science'),
+                                                             ('gen/behavioral', 'General/Behavioral'),
+                                                             ('gen/tech', 'General/Technical'),
+                                                             ('gen/other', 'General/Other')],
+                                          default=['stats', 'prob', 'ml', 'ds&a', 'sql', 'datascience', 'cs', 'gen/behavioral', 'gen/tech', 'gen/other'])
 
     # choose confidence
     confidence_selection = SelectMultipleField('Confidence', choices=[('green', 'Green'),

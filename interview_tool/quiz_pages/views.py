@@ -12,7 +12,7 @@ import pandas as pd
 
 # create maps for unabbreviations
 def create_maps():
-    topics_map = {'stats': 'Statistics', 'prob': 'Probability', 'ml': 'Machine Learning', 'dsa': 'Data Structures and Algorithms'}
+    topics_map = {'stats': 'Statistics', 'prob': 'Probability', 'ml': 'Machine Learning', 'dsa': 'Data Structures and Algorithms', 'cs': 'Case Study', 'sql': 'SQL', 'datascience': 'Data Science', 'gen/behavioral': 'General Behavior', 'gen/tech': 'General Technical', 'gen/other': 'General Other'}
     # ck - removing tiers info - 4-6-2025
     confidences_map = {'green': 'Correct', 'yellow': 'Shaky', 'red': 'Incorrect'}
     
@@ -153,18 +153,18 @@ def load_quiz_main_page():
                            bool_topics=bool_topics)
 
 # render OPEN ended quiz page
-@quiz_pages.route('/quiz_pages/quiz_quiz_open_ended_questions.html', methods=['GET', 'POST'])
+@quiz_pages.route('/quiz_pages/quiz_open_ended_questions.html', methods=['GET', 'POST'])
 @login_required
 def load_open_ended_questions():
     #  parameters from quiz setup
     topics = request.args.get('topics').split(',')
     confidence = request.args.get('confidence').split(',')
-    # count = int(request.args.get('count'))
-    count_param = request.args.get('count')
-    try:
-        count = int(count_param) if count_param else 5  # default to 5 or whatever value makes sense
-    except ValueError:
-        count = 5  # fallback if someone passed ?count=abc or ?count=
+    count = int(request.args.get('count'))
+    # count_param = request.args.get('count')
+    # try:
+    #     count = int(count_param) if count_param else 5  # default to 5 or whatever value makes sense
+    # except ValueError:
+    #     count = 5  # fallback if someone passed ?count=abc or ?count=
 
     show_specifics = request.args.get('show_specifics')
     
@@ -173,25 +173,11 @@ def load_open_ended_questions():
     conn = connect_db()
     cur = conn.cursor()
     # user-open questions table
-    # cur.execute('SELECT * FROM users_open_questions WHERE user_id=%s', (user_id,))
-    # user_data = cur.fetchall()
+    cur.execute('SELECT * FROM users_open_questions WHERE user_id=%s', (user_id,))
+    user_data = cur.fetchall()
     # question table - db not set up for open ended questions yet
-    # cur.execute('SELECT id, topic, open_question, answer FROM open_questions')
-    # question_data = cur.fetchall()
-    #temporarily using open ended questions table
-    try:
-        cur.execute('SELECT id, topic, open_question, answer FROM open_questions')
-        question_data = cur.fetchall()
-    except Exception as e:
-        print("⚠️ DB error:", e)
-        question_data = [
-            (1, 'ml', 'What is a neural network?', 'A model inspired by the brain.'),
-            (2, 'stats', 'Define standard deviation.', 'It measures spread.')
-        ]  # mock fallback
-    print("✅ DEBUG: topics =", topics)
-    print("✅ DEBUG: confidence =", confidence)
-    print("✅ DEBUG: number of questions fetched from DB =", len(question_data))
-
+    cur.execute('SELECT id, topic, open_question, answer FROM open_questions')
+    question_data = cur.fetchall()
     cur.close()
     conn.close()
     

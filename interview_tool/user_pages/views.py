@@ -238,8 +238,31 @@ def user_settings_page():
         return redirect(url_for('user_pages.user_settings_page'))
 
     return render_template('user_pages/user_settings.html', form=form)
+    
+@user_pages.route('/user_pages/change_password', methods=['POST'])
+@login_required
+def change_password():
+    form = UserUpdateForm()
 
-# Add this new route to your user_pages/views.py file
+    if form.password.data and form.password_confirm.data:
+        if form.password.data != form.password_confirm.data:
+            flash('Passwords do not match.', 'danger')
+        else:
+            hashed_password = generate_password_hash(form.password.data)
+
+            conn = connect_db()
+            cur = conn.cursor()
+            cur.execute('UPDATE users SET password=%s WHERE id=%s', (hashed_password, current_user.id))
+            conn.commit()
+            cur.close()
+            conn.close()
+
+            flash('Your password has been updated.', 'success')
+    else:
+        flash('Please fill out both password fields.', 'danger')
+
+    return redirect(url_for('user_pages.user_settings_page'))
+
 @user_pages.route('/user_pages/delete_account', methods=['POST'])
 @login_required
 def delete_account():

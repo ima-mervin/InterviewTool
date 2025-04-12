@@ -207,19 +207,27 @@ def user_settings_page():
         job_titles_array = "{" + ",".join(form.job_titles.data) + "}"
         current_user.job_titles = job_titles_array  # Store in PostgreSQL array format
 
+        # Handle password update (if provided)
+        if form.password.data:
+            hashed_password = generate_password_hash(form.password.data)
+        else:
+            hashed_password = current_user.password
+
         # Update the database
         conn = connect_db()
         cur = conn.cursor()
         cur.execute('''
             UPDATE users 
-            SET name_first=%s, name_last=%s, email=%s, school=%s, job_titles=%s 
+            SET name_first=%s, name_last=%s, email=%s, school=%s, job_titles=%s, password=%s 
             WHERE id=%s
+
         ''', (
             current_user.name_first, 
             current_user.name_last, 
             current_user.email, 
             current_user.school, 
-            current_user.job_titles,  # Now in correct PostgreSQL array format
+            current_user.job_titles,
+            hashed_password,
             current_user.id
         ))
         conn.commit()

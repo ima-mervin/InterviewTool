@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="container">
+        <h1>Open-Ended quiz results</h1>
+    </div>
+    <br>
+    <div class="container">
+        <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+            {{ chart_results_html | safe }}
+        </div>
+    </div>
+    <br>
+    <hr>
+    <br>
+    <div style="display: flex; justify-content: center; align-items: center;">
+        <form action="{{ url_for('user_pages.user_profile') }}" method="post">
+            <button type="submit" class="btn btn-primary" style="width: 200px">Go to Profile</button>
+        </form>
+    </div>
+    <br>
+    <div style="display: flex; justify-content: center; align-items: center">
+        <button type="submit" class="btn btn-primary" style="width: 200px">
+            <a class="nav-link" href="{{url_for('quiz_pages.load_quiz_setup_page')}}">Take Another Open-ended Quiz</a>
+        </button>
+    </div>
+    
+    <br>
+    <hr>
+    <br>
+    <div class="container">
+        <canvas id="resultsBarChart" width="50%" height="20%"></canvas>
+    </div>
+    <br>
+    <hr>
+    <br>
+    <!-- ck - removing tiers info - 4-6-2025 -->
+    <hr>
+    <br>
+    <div class="container">
+        <canvas id="resultsBarChartStackedTopic" width="50%" height="20%"></canvas>
+    </div>
+    <br>
+    
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const confidenceCounts = {{ confidence_counts | tojson }};
+        const totalQuestions = {{ total_questions }};
+        const labels = Object.keys(confidenceCounts);
+        
+        const data = {
+            labels: labels,
+            datasets: [{
+                label: 'Confidence Levels',
+                data: Object.values(confidenceCounts),
+                backgroundColor: ['rgba(27, 38, 241, 0.8)', 'rgba(27, 38, 241, 0.8)', 'rgba(27, 38, 241, 0.8)'],
+                borderColor: ['rgba(27, 38, 241, 1)', 'rgba(27, 38, 241, 1)', 'rgba(27, 38, 241, 1)'],
+                borderWidth: 1
+            }]
+        };
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: totalQuestions
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Quiz Confidence Results - Overall',
+                        font: {
+                            size: 20
+                        },
+                        padding: {
+                            top: 10,
+                            bottom: 30
+                        }
+                    }
+                }
+            }
+        };
+        
+        const resultsBarChart = new Chart(
+            document.getElementById('resultsBarChart'),
+            config
+        );
+    </script>
+    
+    <script>
+        const confidenceCountsTopics = {{ confidence_counts_topics | tojson }};
+        const categoriesTopics = Object.keys(confidenceCountsTopics);
+        const levelsTopics = {{ levels_topics | tojson }};
+        
+        const dataTopics = {
+            labels: categoriesTopics,
+            datasets: levelsTopics.map((level, index) => ({
+                label: level,
+                data: categoriesTopics.map(category => confidenceCountsTopics[category][level] || 0),
+                backgroundColor: `rgba(${27 + index * 60}, 38, 241, 0.8)`,
+                borderColor: `rgba(${27 + index * 60}, 38, 241, 1)`,
+                borderWidth: 1
+            }))
+        };
+        const configTopics = {
+            type: 'bar',
+            data: dataTopics,
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: totalQuestions,
+                        stacked: true,
+                    },
+                    x: {
+                        stacked: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true
+                    },
+                    title: {
+                        display: true,
+                        text: 'Quiz Confidence Results - By Topic',
+                        font: {
+                            size: 20
+                        },
+                        padding: {
+                            top: 10,
+                            bottom: 30
+                        }
+                    }
+                }
+            }
+        };
+        
+        const resultsBarChartStackedTopic = new Chart(
+            document.getElementById('resultsBarChartStackedTopic'),
+            configTopics
+        );
+    </script>
+
+{% endblock %}

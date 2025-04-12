@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="container">
+        <h1>Open-ended quiz setup</h1>
+    </div>
+    <br>
+    <div class="container">
+        <p>This page sets up the open ended quiz.</p>
+    </div>
+    <br>
+    <div class="container">
+        {% if error_messages %}
+            <div class="alert alert-danger">
+                <ul>
+                    {% for field, errors in error_messages.items() %}
+                        {% for error in errors %}
+                            <li>{{ field }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        
+        <div class="container">
+        <div id="outer" style="display: flex; justify-content: center;">
+        <div id="inner" style="width: 60%;">
+        <div class="form-group p-3 mb-2 bg-body-secondary rounded">
+            <form class='form-group' method='POST'>
+                {{ form.hidden_tag() }}
+                <div class='form-group'>
+                    {{form.topic_selection.label(class="form-control-label")}}
+                    {{form.topic_selection(class="form-control text-bg-light p-3")}}
+                </div>
+                <br>
+                <!-- ck - removing tiers info - 4-6-2025 -->
+                <div class='form-group'>
+                    {{form.confidence_selection.label(class="form-control-label")}}
+                    {{form.confidence_selection(class="form-control text-bg-light p-3")}}
+                </div>
+                <br>
+                <div class='form-group'>
+                    {{form.count_selection.label(class="form-control-label")}}
+                    {{form.count_selection(class="form-control text-bg-light p-3")}}
+                </div>
+                <br>
+                <div class='form-group'>
+                    <div class="form-check form-switch" style="display: flex; justify-content: center;">
+                        {{form.show_specifics(class="form-check-input")}}
+                        {{form.show_specifics.label(class="form-control-label")}}
+                    </div>
+                    
+                </div>
+                <br>
+                <!-- <div class='form-group d-grid gap-2 col-6 mx-auto'>
+                    {{form.submit(class="btn btn-primary")}}
+                </div> -->
+                <div class='form-group d-grid gap-2 col-6 mx-auto'>
+                    <button id="openEndedBtn" type="button" class="btn btn-secondary">Take Open-Ended Quiz</button>
+                </div>
+                
+            </form>
+        
+        </div>
+        </div>
+        </div>
+        </div>
+        <br><br>
+        
+    </div>
+    <script>
+        document.getElementById('openEndedBtn').addEventListener('click', function () {
+            const form = document.querySelector('form');
+            const formData = new FormData(form);
+        
+            const topics = formData.getAll('topic_selection').join(',');
+            const confidence = formData.getAll('confidence_selection').join(',');
+            const count = formData.get('count_selection') || 5;
+            const showSpecifics = formData.get('show_specifics') === 'y' ? 'True' : 'False';
+        
+            const url = `/quiz_pages/quiz_quiz_open_ended_questions.html?topics=${topics}&confidence=${confidence}&count=${count}&show_specifics=${showSpecifics}`;
+            window.location.href = url;
+        });
+        </script>
+{% endblock %}

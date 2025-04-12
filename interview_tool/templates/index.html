@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-    <div class="container">
+    <!-- <div class="container">
         <h1>Overview</h1>
-    </div>
+    </div> -->
     {% if get_flashed_messages()|length > 0 %}
 
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
@@ -15,7 +15,69 @@
         </div>
     {% endif %}
     <br>
-    <div class="container">
-        <p>This page explains how the application works.</p>
+    <div class="container mt-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold">Welcome to The Interview Tool</h1>
+            <p class="lead mt-3 mb-4">
+                Your personalized, data-driven space to prepare for technical interviews with structure, insight, and confidence.
+            </p>
+        </div>
+    
+        <div class="mb-5">
+            <p>
+                Whether you're applying for your first role or refining your skills for your next step in data science, engineering, or analytics — this platform is here to support your growth. 
+                Interview preparation shouldn't feel scattered. The Interview Tool helps you study with intention by offering:
+            </p>
+            <ul>
+                <li><strong>Targeted quizzes</strong> tailored to your chosen topics and comfort levels.</li>
+                <li><strong>Open-ended questions</strong> that simulate real interview prompts and help you think aloud.</li>
+                <li><strong>Progress tracking</strong> that visualizes your learning journey over time.</li>
+                <li><strong>User account features</strong> that keep your data safe, organized, and customizable.</li>
+            </ul>
+            <p>
+                As you grow your knowledge, you’ll gain visibility into which areas you're confident in, which need practice, and how you're progressing overall. 
+                You control the pace — reset answers, revisit questions, or branch into new topics when you're ready.
+            </p>
+        </div>
+    
+        {% if not current_user.is_authenticated %}
+            <div class="text-center mb-5">
+                <a class="btn btn-primary btn-lg me-3" href="{{ url_for('user_pages.user_register') }}">Create a Free Account</a>
+                <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('user_pages.user_login') }}">Already Have an Account? Log In</a>
+            </div>
+        {% else %}
+            <div class="text-center mb-5">
+                <a class="btn btn-success btn-lg me-3" href="{{ url_for('quiz_pages.load_quiz_setup_page') }}">Start a New Quiz</a>
+                <a class="btn btn-outline-primary btn-lg" href="{{ url_for('user_pages.user_profile') }}">View Your Progress</a>
+            </div>
+        {% endif %}
+    
+        <hr class="my-5">
+    
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <h4>📊 Guided Practice</h4>
+                <p>Choose your topics — from Machine Learning to Data Structures and Algorithms — and take dynamic quizzes that reinforce understanding, not just memorization.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h4>🧠 Open-Ended Thinking</h4>
+                <p>Technical interviews are more than picking the right multiple-choice option. Practice answering questions that challenge you to explain concepts clearly and confidently.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h4>📈 Confidence Insights</h4>
+                <p>Every answer contributes to a visual overview of your strengths and weaknesses. Adjust, revisit, and track your knowledge as it evolves over time.</p>
+            </div>
+        </div>
+    
+        <div class="mt-5 text-center text-muted">
+            <p>
+                We believe preparation should be honest, reflective, and human. There are no trick questions here — only tools designed to help you grow.
+            </p>
+            <p class="small">
+                To know more about how this platform work.
+                Visit the <a href="{{ url_for('core.info') }}">About</a> page or check us out on 
+                <a href="https://github.com/The-Interview-Tool" target="_blank">GitHub</a>.
+            </p>
+        </div>
     </div>
 {% endblock %}

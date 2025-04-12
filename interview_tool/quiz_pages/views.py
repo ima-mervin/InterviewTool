@@ -24,9 +24,9 @@ def unabbreviate(map_type, map_list):
     overall_map = {'topics': topics_map, 'confidences': confidences_map}
     
     # apply maps
-    new_list = [overall_map[map_type][val] for val in map_list]
-    result = ', '.join(new_list)
-    
+    # new_list = [overall_map[map_type][val] for val in map_list]
+    new_list = [overall_map[map_type][val] for val in map_list if val]
+    result = ','.join(new_list)
     return result
 
 # render quiz setup page
@@ -73,8 +73,22 @@ def load_quiz_main_page():
     cur.execute('SELECT * FROM users_questions WHERE user_id=%s', (user_id,))
     user_data = cur.fetchall()
     # question table
-    cur.execute('SELECT id, topic, question, answer FROM questions')
-    question_data = cur.fetchall()
+    # cur.execute('SELECT id, topic, question, answer FROM questions')
+    # question_data = cur.fetchall()
+    #temporarily using open ended questions table
+    try:
+        cur.execute('SELECT id, topic, open_question, answer FROM open_questions')
+        question_data = cur.fetchall()
+    except Exception as e:
+        print("⚠️ DB error:", e)
+        question_data = [
+            (1, 'ml', 'What is a neural network?', 'A model inspired by the brain.'),
+            (2, 'stats', 'Define standard deviation.', 'It measures spread.')
+        ]  # mock fallback
+    print("✅ DEBUG: topics =", topics)
+    print("✅ DEBUG: confidence =", confidence)
+    print("✅ DEBUG: number of questions fetched from DB =", len(question_data))
+
     cur.close()
     conn.close()
     
@@ -109,6 +123,88 @@ def load_quiz_main_page():
     # print(str_topics)
     
     return render_template('quiz_pages/quiz_main.html',
+                           topics=topics,
+                           confidence=confidence,
+                           count=count,
+                           card_ids=card_ids,
+                           card_questions=card_questions,
+                           card_answers=card_answers,
+                           card_topics=card_topics,
+                           show_specifics=show_specifics,
+                           str_topics=str_topics,
+                           str_confidences=str_confidences,
+                           count_actual=count_actual,
+                           bool_topics=bool_topics)
+
+# render open ended quiz page
+@quiz_pages.route('/quiz_pages/quiz_quiz_open_ended_questions.html', methods=['GET', 'POST'])
+@login_required
+def load_open_ended_questions():
+    #  parameters from quiz setup
+    topics = request.args.get('topics').split(',')
+    confidence = request.args.get('confidence').split(',')
+    # count = int(request.args.get('count'))
+    count_param = request.args.get('count')
+    try:
+        count = int(count_param) if count_param else 5  # default to 5 or whatever value makes sense
+    except ValueError:
+        count = 5  # fallback if someone passed ?count=abc or ?count=
+
+    show_specifics = request.args.get('show_specifics')
+    
+    # load questions
+    user_id = current_user.id
+    conn = connect_db()
+    cur = conn.cursor()
+    # user-question table
+    cur.execute('SELECT * FROM users_questions WHERE user_id=%s', (user_id,))
+    user_data = cur.fetchall()
+    # question table - db not set up for open ended questions yet
+    # cur.execute('SELECT id, topic, open_question, answer FROM open_questions')
+    # question_data = cur.fetchall()
+    #temporarily using open ended questions table
+    try:
+        cur.execute('SELECT id, topic, open_question, answer FROM open_questions')
+        question_data = cur.fetchall()
+    except Exception as e:
+        print("DB ERROR:", e)
+        question_data = []  # empty list so your app doesn’t crash
+
+    cur.close()
+    conn.close()
+    
+    # turn database pull into dataframes
+    df_confidence = pd.DataFrame(user_data, columns=['user_id', 'question_id', 'confidence'])
+    df_questions = pd.DataFrame(question_data, columns=['question_id', 'topic', 'open_question', 'answer'])
+    
+    # merge dataframes
+    df = pd.merge(df_questions, df_confidence, on='question_id')
+    
+    # subset dataframe
+    df_subset = df[(df['topic'].isin(topics)) &
+                   (df['confidence'].isin(confidence))]
+    
+    # account for subset size
+    if count > df_subset.shape[0]:
+        cards_deal = df_subset.sample(df_subset.shape[0])
+        count_actual = df_subset.shape[0]
+    else:
+        cards_deal = df_subset.sample(count)
+        count_actual = count
+    
+    card_ids = cards_deal['question_id'].tolist()
+    card_questions = cards_deal['open_question'].tolist()
+    card_answers = cards_deal['answer'].tolist()
+    card_topics = cards_deal['topic'].tolist()
+    
+    # apply mapping to unabbreviate
+    str_topics = unabbreviate('topics', card_topics)
+    str_confidences = unabbreviate('confidences', confidence)
+    bool_topics = str_topics.split(', ')
+    
+    # print(str_topics)
+    # print(topics_param)
+    return render_template('quiz_pages/quiz_open_ended_questions.html',
                            topics=topics,
                            confidence=confidence,
                            count=count,

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h1>Open-Ended Quiz</h1>
+</div>
+<hr>
+<br>
+<div class="container">
+    <h3>Quiz Settings</h3>
+</div>
+<br>
+<div class="container">
+    <p><strong>Selected Topics:</strong> {{ str_topics }} </p>
+    <p><strong>Selected Confidence Levels:</strong> {{ str_confidences }}</p>
+    <p><strong>Questions Requested:</strong> {{ count }}</p>
+    <p><strong>Questions Available:</strong> {{ count_actual }}</p>
+</div>
+<br>
+<hr>
+
+<form class="form-group" method="POST" action="/quiz_pages/quiz_results.html">
+    {% for i in range(card_ids|length) %}
+        {% if show_specifics == "True" %}
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <h3>Question {{ i+1 }}</h3>
+                </div>
+                <div class="col" align="right">
+                    <p><strong>Topic:</strong> {{ bool_topics[i] }}</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+            <h3>Question {{ i+1 }}</h3>
+        {% endif %}
+        <br>
+        <div class="container mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <p><strong>Question:</strong></p>
+                    <p>{{ card_questions[i] }}</p>
+                    <textarea class="form-control" name="response_{{ card_ids[i] }}" rows="4" placeholder="Your answer here..."></textarea>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class="container">
+            <label><strong>Confidence in your answer:</strong></label>
+            <div class="btn-group" role="group" aria-label="Confidence Selection">
+                <input type="radio" class="btn-check" name="confidence_{{ card_ids[i] }}" id="conf_green_{{ card_ids[i] }}" value="green">
+                <label class="btn btn-outline-success" for="conf_green_{{ card_ids[i] }}">Correct</label>
+
+                <input type="radio" class="btn-check" name="confidence_{{ card_ids[i] }}" id="conf_yellow_{{ card_ids[i] }}" value="yellow" checked>
+                <label class="btn btn-outline-warning" for="conf_yellow_{{ card_ids[i] }}">Shaky</label>
+
+                <input type="radio" class="btn-check" name="confidence_{{ card_ids[i] }}" id="conf_red_{{ card_ids[i] }}" value="red">
+                <label class="btn btn-outline-danger" for="conf_red_{{ card_ids[i] }}">Incorrect</label>
+            </div>
+        </div>
+        <hr>
+    {% endfor %}
+
+    <div class="container mt-4">
+        <div style="display: flex; justify-content: center;">
+            <input type="submit" value="Submit" class="btn btn-primary btn-lg">
+        </div>
+    </div>
+</form>
+{% endblock %}

@@ -6,7 +6,9 @@
         <div class="col-md-8 offset-md-2">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h3>Account Settings</h3>
+                    <!-- show the username in the account, not to change -->
+                    <<h3>Account Settings: {{ current_user.username }}</h3>
+
                 </div>
                 <div class="card-body">
                     <!-- Flash messages -->
@@ -21,15 +23,19 @@
                         {% endif %}
                     {% endwith %}
                     
-                    <!-- Updated for Bootstrap 5 -->
+                    <!-- added a tab for change password -->
                     <ul class="nav nav-tabs" id="settingsTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="update-tab" data-bs-toggle="tab" data-bs-target="#update" type="button" role="tab" aria-controls="update" aria-selected="true">Update Profile</button>
+                            <button class="nav-link active" id="update-tab" data-bs-toggle="tab" data-bs-target="#update" type="button" role="tab">Update Profile</button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="delete-tab" data-bs-toggle="tab" data-bs-target="#delete" type="button" role="tab" aria-controls="delete" aria-selected="false">Delete Account</button>
+                            <button class="nav-link" id="password-tab" data-bs-toggle="tab" data-bs-target="#password" type="button" role="tab">Change Password</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="delete-tab" data-bs-toggle="tab" data-bs-target="#delete" type="button" role="tab">Delete Account</button>
                         </li>
                     </ul>
+                    
                     
                     <div class="tab-content mt-4" id="settingsTabContent">
                         <!-- Update Profile Tab -->
@@ -135,6 +141,35 @@
                                 <button type="submit" class="btn btn-danger">Delete Account</button>
                             </form>
                         </div>
+
+                        <!-- Change Password Tab -->
+                        <div class="tab-pane fade" id="password" role="tabpanel" aria-labelledby="password-tab">
+                            <form method="POST" action="{{ url_for('user_pages.user_settings_page') }}">
+                                {{ form.hidden_tag() }}
+
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.password.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.password(class="form-control") }}
+                                        <small class="form-text text-muted">Enter a new password if you want to change it</small>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3 row">
+                                    <label class="col-sm-3 col-form-label">{{ form.password_confirm.label }}</label>
+                                    <div class="col-sm-9">
+                                        {{ form.password_confirm(class="form-control") }}
+                                    </div>
+                                </div>
+
+                                <div class="mb-3 row">
+                                    <div class="col-sm-9 offset-sm-3">
+                                        <button type="submit" name="update" class="btn btn-warning">Change Password</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
                     </div>
                 </div>
             </div>

@@ -7,7 +7,7 @@ class QuizSetupForm(FlaskForm):
     topic_selection = SelectMultipleField('Topics', choices=[('Statistics', 'Statistics'),
                                                              ('Machine Learning', 'Machine Learning'),
                                                              ('DS&A', 'Data Structures and Algorithms'),
-                                                             ('Case Study', 'Case Study'),
+                                                             # ('Case Study', 'Case Study'),
                                                              ('SQL', 'SQL'),
                                                              ('Data Science', 'Data Science'),
                                                              ('General/Behavioral', 'General Behavioral'),
@@ -31,14 +31,15 @@ class QuizSetupForm(FlaskForm):
 # quiz setup
 class OpenEndedQuizSetupForm(FlaskForm):
     # choose topics
-    topic_selection = SelectMultipleField('Topics', choices=[('Statistics', 'Statistics'),
-                                                             ('Machine Learning', 'Machine Learning'),
-                                                             ('DS&A', 'Data Structures and Algorithms'),
+    topic_selection = SelectMultipleField('Topics', choices=[#('Statistics', 'Statistics'),
+                                                             # ('Machine Learning', 'Machine Learning'),
+                                                             # ('DS&A', 'Data Structures and Algorithms'),
                                                              ('Case Study', 'Case Study'),
-                                                             ('SQL', 'SQL'),
-                                                             ('Data Science', 'Data Science'),
-                                                             ('General/Behavioral', 'General Behavioral'),
-                                                             ('General Technical', 'General Technical')],
+                                                             # ('SQL', 'SQL'),
+                                                             # ('Data Science', 'Data Science'),
+                                                             # ('General/Behavioral', 'General Behavioral'),
+                                                             # ('General Technical', 'General Technical')
+                                                             ],
                                           default=['Case Study'])
 
     # choose confidence

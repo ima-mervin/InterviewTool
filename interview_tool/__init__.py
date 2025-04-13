@@ -12,11 +12,22 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
 
 # database secret key
 load_dotenv()
+
+# PRODUCTION
 pgname = os.getenv('PGNAME')
 pguser = os.getenv('PGUSER')
 pgpw = os.getenv('PGPW')
 pghost = os.getenv('PGHOST')
 pgport = os.getenv('PGPORT')
+
+'''
+# TESTING
+pgname = os.getenv('PGNAME_PERSONAL')
+pguser = os.getenv('PGUSER_PERSONAL')
+pgpw = os.getenv('PGPW_PERSONAL')
+pghost = os.getenv('PGHOST_PERSONAL')
+pgport = os.getenv('PGPORT_PERSONAL')
+'''
 
 ### database setup ###
 # database parameters

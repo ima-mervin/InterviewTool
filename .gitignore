@@ -51,3 +51,6 @@ instance/
 
 # Maintenance Script
 maintenance.py
+
+# Database Transfer Script
+database_transfer.py

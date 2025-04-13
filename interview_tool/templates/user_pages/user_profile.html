@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
     <div class="container">
-        <h1>Profile</h1>
+        <h1>Profile: {{ current_user.username }}</h1>
     </div>
     
     {% if get_flashed_messages()|length > 0 %}
@@ -37,6 +37,8 @@
                 </select>
                 <canvas id="resultsBarChart"></canvas>
                 <canvas id="resultsBarChartStackedTopic" style="display: none;"></canvas>
+                <button id="increaseYAxis">Increase Y-Axis</button>
+                <button id="decreaseYAxis">Decrease Y-Axis</button>
             </div>
         </div>
     </div>
@@ -109,7 +111,9 @@
         config
     );
     
-    //TIER REMOVED
+    // TIER REMOVED
+    
+    // FUNCTION TO CALCULATE THE MAXIMUM VALUE IN THE STACKED BAR CHART ?
     
     // BY TOPIC
     const confidenceCountsTopics = {{ confidence_counts_topics | tojson }};
@@ -163,6 +167,17 @@
         document.getElementById('resultsBarChartStackedTopic'),
         configTopics
     );
+    
+    // Update Y-Axis
+    function updateYAxisMax(value) {
+        resultsBarChartStackedTopic.options.scales.y.max += value;
+        resultsBarChartStackedTopic.update();
+        resultsBarChart.options.scales.y.max += value;
+        resultsBarChart.update();
+    }
+    
+    document.getElementById('increaseYAxis').addEventListener('click', () => updateYAxisMax(10));
+    document.getElementById('decreaseYAxis').addEventListener('click', () => updateYAxisMax(-10));
     
     // Event Listener
     document.getElementById('chartFilter').addEventListener('change', (event) => {

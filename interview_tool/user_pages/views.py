@@ -5,6 +5,7 @@ user_pages = Blueprint('user_pages', __name__)
 from interview_tool.user_pages.forms import UserRegistrationForm, UserLoginForm, UserUpdateForm
 from interview_tool import connect_db
 from datetime import date
+# password hashing disabled for prototype (errors with transitioning data)
 from werkzeug.security import generate_password_hash, check_password_hash
 from interview_tool.models import User
 import pandas as pd
@@ -126,7 +127,9 @@ def user_register():
     # validate form
     if form.validate_on_submit():
         username = form.username.data
-        password = generate_password_hash(form.password.data)
+        # password hashing disabled for prototype (errors with transitioning data)
+        # password = generate_password_hash(form.password.data)
+        password = form.password.data
         name_first = form.name_first.data
         name_last = form.name_last.data
         email = form.email.data
@@ -186,7 +189,9 @@ def user_login():
             flash('No Account Associated With That Username.')
         
         # check if password is correct
-        elif not check_password_hash(hashed_password, form.password.data):
+        # password hashing disabled for prototype (errors with transitioning data)
+        # elif not check_password_hash(hashed_password, form.password.data):
+        elif hashed_password != form.password.data:
             flash('Incorrect Password.')
         
         # else login
@@ -241,7 +246,9 @@ def user_settings_page():
 
         # Handle password update (if provided)
         if form.password.data:
-            hashed_password = generate_password_hash(form.password.data)
+            # password hashing disabled for prototype (errors with transitioning data)
+            # hashed_password = generate_password_hash(form.password.data)
+            hashed_password = form.password.data
         else:
             hashed_password = current_user.password
 
@@ -280,7 +287,9 @@ def change_password():
         if form.password.data != form.password_confirm.data:
             flash('Passwords do not match.', 'danger')
         else:
-            hashed_password = generate_password_hash(form.password.data)
+            # password hashing disabled for prototype (errors with transitioning data)
+            # hashed_password = generate_password_hash(form.password.data)
+            hashed_password = form.password.data
 
             conn = connect_db()
             cur = conn.cursor()
@@ -302,7 +311,9 @@ def delete_account():
     confirm_password = request.form.get('confirm_password')
     
     # Verify password is correct
-    if not check_password_hash(current_user.password, confirm_password):
+    # password hashing disabled for prototype (errors with transitioning data)
+    # if not check_password_hash(current_user.password, confirm_password):
+    if current_user.password != confirm_password:
         flash('Incorrect password. Account deletion cancelled.', 'danger')
         return redirect(url_for('user_pages.user_settings_page'))
     
@@ -383,17 +394,18 @@ def user_profile():
     
     # turn associated data into dataframe
     df = pd.DataFrame(topic_confidence, columns=['topic', 'confidence'])
-    df_open = pd.DataFrame(open_topic_confidence, columns=['open_topic', 'confidence'])
+    df_open = pd.DataFrame(open_topic_confidence, columns=['topic', 'confidence'])
+    df = pd.concat([df, df_open], ignore_index=True)
     
     # renaming for results
     df['topic'].replace(topics_map, inplace=True)
     df['confidence'].replace(confidences_map, inplace=True)
-    df_open['topic'].replace(topics_map, inplace=True)
-    df_open['confidence'].replace(confidences_map, inplace=True)
     
     # table to html for results output
-    df_html = df.to_html(classes="table table-striped", index=False, justify='left')
-    df_html_open = df_open.to_html(classes="table table-striped", index=False, justify='left')
+    df_for_html = df.groupby('topic').value_counts().reset_index()
+    df_for_html.columns = ['topic', 'confidence', 'count']
+    # df_html = df.to_html(classes="table table-striped", index=False, justify='left')
+    df_html = df_for_html.to_html(classes="table table-striped", index=False, justify='left')
     
     # overall counts
     confidence_counts = df['confidence'].value_counts().to_dict()

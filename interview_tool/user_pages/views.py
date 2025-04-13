@@ -16,7 +16,7 @@ def apply_confidences(reset=False):
     Use Cases:
         - "Account Creation"
         - "New Questions Added":
-            - update manua
+            - update manually
             - update on login
         - "User Reset" when reset==True
     '''
@@ -24,28 +24,41 @@ def apply_confidences(reset=False):
     user_id = current_user.id
     conn = connect_db()
     cur = conn.cursor()
-    # user-question table
+    # users_questions table
     cur.execute('SELECT * FROM users_questions WHERE user_id=%s', (user_id,))
     user_data = cur.fetchall()
-    # question table
+    # users_open_qeustions table
+    cur.execute('SELECT * FROM users_open_questions WHERE user_id=%s', (user_id,))
+    user_open_data = cur.fetchall()
+    # questions table
     cur.execute('SELECT id FROM questions')
     question_data = cur.fetchall()
+    # open_questions table
+    cur.execute('SELECT id FROM open_questions')
+    open_question_data = cur.fetchall()
     cur.close()
     conn.close()
     question_ids = [question_id[0] for question_id in question_data]
+    open_question_ids = [open_question_id[0] for open_question_id in open_question_data]
     
-    # new user
+    # new user - initialize the questions as red
     if len(user_data) == 0:
         conn = connect_db()
         cur = conn.cursor()
+        # regular questions
         for question_id in question_ids:
             cur.execute('INSERT INTO users_questions (user_id, question_id, confidence) VALUES (%s, %s, %s)',
                         (user_id, question_id, 'red'))
+        # open ended questions
+        for open_question_id in open_question_ids:
+            cur.execute('INSERT INTO users_open_questions (user_id, open_question_id, confidence) VALUES (%s, %s, %s)',
+                        (user_id, open_question_id, 'red'))
         conn.commit()
         cur.close()
         conn.close()
-    # new questions
-    elif len(user_data) < len(question_ids):
+    
+    # update confidence for new questions - regular
+    if len(user_data) < len(question_ids):
         current_questions = set([row[1] for row in user_data])
         missing_questions = set(question_ids).difference(current_questions)
         conn = connect_db()
@@ -56,12 +69,26 @@ def apply_confidences(reset=False):
         conn.commit()
         cur.close()
         conn.close()
+    
+    # update confidence for new questions - open ended
+    if len(user_open_data) < len(open_question_ids):
+        current_open_questions = set([row[1] for row in user_open_data])
+        missing_open_questions = set(open_question_ids).difference(current_open_questions)
+        conn = connect_db()
+        cur = conn.cursor()
+        for open_question_id in missing_open_questions:
+            cur.execute('INSERT INTO users_open_questions (user_id, open_question_id, confidence) VALUES (%s, %s, %s)',
+                        (user_id, open_question_id, 'red'))
+        conn.commit()
+        cur.close()
+        conn.close()
             
     # reset questions
     if reset:
         conn = connect_db()
         cur = conn.cursor()
         cur.execute('UPDATE users_questions SET confidence=%s WHERE user_id=%s', ('red', user_id))
+        cur.execute('UPDATE users_open_questions SET confidence=%s WHERE user_id=%s', ('red', user_id))
         conn.commit()
         cur.close()
         conn.close()
@@ -70,7 +97,9 @@ def apply_confidences(reset=False):
 @user_pages.route('/user_pages/user_register.html', methods=['GET', 'POST'])
 def user_register():
     # connect to database
+    print('\nConnection Attempted\n')
     conn = connect_db()
+    print('\nConnection Success\n')
     cur = conn.cursor()
     cur.execute('SELECT DISTINCT username FROM users;')
     username_tuples = cur.fetchall()
@@ -78,7 +107,7 @@ def user_register():
     max_id = cur.fetchone()[0]
     cur.close()
     conn.close()
-    
+
     # form new id
     if max_id is None:
         user_id = 1
@@ -86,7 +115,10 @@ def user_register():
         user_id = max_id + 1
     
     # extract usernames from tuples
-    usernames = [name[0] for name in username_tuples]
+    if len(username_tuples) == 0:
+        usernames = []
+    else:
+        usernames = [name[0] for name in username_tuples]
     
     # load registration form
     form = UserRegistrationForm()
@@ -284,6 +316,9 @@ def delete_account():
         # First delete related data in users_questions table (foreign key constraints)
         cur.execute('DELETE FROM users_questions WHERE user_id=%s', (user_id,))
         
+        # Second delete related data in users_open_questions table (foreign key constraints)
+        cur.execute('DELETE FROM users_open_questions WHERE user_id=%s', (user_id,))
+        
         # Then delete the user account
         cur.execute('DELETE FROM users WHERE id=%s', (user_id,))
         
@@ -320,9 +355,8 @@ def reset_confidences():
     return redirect(url_for('user_pages.user_profile'))
 
 def create_maps():
-    topics_map = {'stats': 'Statistics', 'prob': 'Probability', 'ml': 'Machine Learning', 'dsa': 'Data Structures and Algorithms'}
+    topics_map = {'Statistics': 'Statistics', 'Machine Learning': 'Machine Learning', 'DS&A': 'Data Structures and Algorithms', 'Case Study': 'Case Study', 'SQL': 'SQL', 'Data Science': 'Data Science', 'General/Behavioral': 'General Behavioral', 'General Technical': 'General Technical'}
     # ck - removing tiers info - 4-6-2025
-    # tiers_map = {'beginner': 'Beginner', 'intermediate': 'Intermediate', 'advanced': 'Advanced'}
     confidences_map = {'green': 'Correct', 'yellow': 'Shaky', 'red': 'Incorrect'}
     
     return topics_map, confidences_map
@@ -335,10 +369,12 @@ def user_profile():
     user_id = str(current_user.id)
     conn = connect_db()
     cur = conn.cursor()
-    # cur.execute('SELECT q.topic, q.tier, uq.confidence FROM questions q INNER JOIN users_questions uq ON q.id=uq.question_id WHERE uq.user_id=%s', (user_id))
+    # regular question confidences
     cur.execute('SELECT q.topic, uq.confidence FROM questions q INNER JOIN users_questions uq ON q.id=uq.question_id WHERE uq.user_id=%s', (user_id))
-    # topic_tier_confidence = cur.fetchall()
     topic_confidence = cur.fetchall()
+    # open question confidences
+    cur.execute('SELECT q.open_topic, uq.confidence FROM open_questions q INNER JOIN users_open_questions uq ON q.id=uq.open_question_id WHERE uq.user_id=%s', (user_id))
+    open_topic_confidence = cur.fetchall()
     cur.close()
     conn.close()
     
@@ -347,21 +383,22 @@ def user_profile():
     
     # turn associated data into dataframe
     df = pd.DataFrame(topic_confidence, columns=['topic', 'confidence'])
+    df_open = pd.DataFrame(open_topic_confidence, columns=['open_topic', 'confidence'])
     
     # renaming for results
     df['topic'].replace(topics_map, inplace=True)
-    # df['tier'].replace(tiers_map, inplace=True)
     df['confidence'].replace(confidences_map, inplace=True)
+    df_open['topic'].replace(topics_map, inplace=True)
+    df_open['confidence'].replace(confidences_map, inplace=True)
     
     # table to html for results output
     df_html = df.to_html(classes="table table-striped", index=False, justify='left')
+    df_html_open = df_open.to_html(classes="table table-striped", index=False, justify='left')
     
     # overall counts
     confidence_counts = df['confidence'].value_counts().to_dict()
-    # confidence_counts_tiers = df.groupby('confidence')['tier'].value_counts().unstack(fill_value=0).to_dict(orient='index')
     confidence_counts_topics = df.groupby('confidence')['topic'].value_counts().unstack(fill_value=0).to_dict(orient='index')
     categories = df['confidence'].unique().tolist()
-    # levels_tiers = df['tier'].unique().tolist()
     levels_topics = df['topic'].unique().tolist()
     
     # total questions for y-max
@@ -370,10 +407,8 @@ def user_profile():
     return render_template('user_pages/user_profile.html',
                            df_html=df_html,
                            confidence_counts=confidence_counts,
-                           # confidence_counts_tiers=confidence_counts_tiers,
                            confidence_counts_topics=confidence_counts_topics,
                            categories=categories,
-                           # levels_tiers=levels_tiers,
                            levels_topics=levels_topics,
                            total_questions=total_questions)
 

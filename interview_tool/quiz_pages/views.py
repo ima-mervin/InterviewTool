@@ -12,7 +12,7 @@ import pandas as pd
 
 # create maps for unabbreviations
 def create_maps():
-    topics_map = {'stats': 'Statistics', 'prob': 'Probability', 'ml': 'Machine Learning', 'dsa': 'Data Structures and Algorithms', 'cs': 'Case Study', 'sql': 'SQL', 'datascience': 'Data Science', 'gen/behavioral': 'General Behavior', 'gen/tech': 'General Technical', 'gen/other': 'General Other'}
+    topics_map = {'Statistics': 'Statistics', 'Machine Learning': 'Machine Learning', 'DS&A': 'Data Structures and Algorithms', 'Case Study': 'Case Study', 'SQL': 'SQL', 'Data Science': 'Data Science', 'General/Behavioral': 'General Behavioral', 'General Technical': 'General Technical'}
     # ck - removing tiers info - 4-6-2025
     confidences_map = {'green': 'Correct', 'yellow': 'Shaky', 'red': 'Incorrect'}
     
@@ -176,20 +176,20 @@ def load_open_ended_questions():
     cur.execute('SELECT * FROM users_open_questions WHERE user_id=%s', (user_id,))
     user_data = cur.fetchall()
     # question table - db not set up for open ended questions yet
-    cur.execute('SELECT id, topic, open_question, answer FROM open_questions')
+    cur.execute('SELECT id, open_topic, open_question, open_answer FROM open_questions')
     question_data = cur.fetchall()
     cur.close()
     conn.close()
     
     # turn database pull into dataframes
-    df_confidence = pd.DataFrame(user_data, columns=['user_id', 'question_id', 'confidence'])
-    df_questions = pd.DataFrame(question_data, columns=['question_id', 'topic', 'open_question', 'open_answer'])
+    df_confidence = pd.DataFrame(user_data, columns=['user_id', 'open_question_id', 'confidence'])
+    df_questions = pd.DataFrame(question_data, columns=['open_question_id', 'open_topic', 'open_question', 'open_answer'])
     
     # merge dataframes
-    df = pd.merge(df_questions, df_confidence, on='question_id')
+    df = pd.merge(df_questions, df_confidence, on='open_question_id')
     
     # subset dataframe
-    df_subset = df[(df['topic'].isin(topics)) &
+    df_subset = df[(df['open_topic'].isin(topics)) &
                    (df['confidence'].isin(confidence))]
     
     # account for subset size
@@ -200,10 +200,10 @@ def load_open_ended_questions():
         cards_deal = df_subset.sample(count)
         count_actual = count
     
-    card_ids = cards_deal['question_id'].tolist()
+    card_ids = cards_deal['open_question_id'].tolist()
     card_questions = cards_deal['open_question'].tolist()
-    card_answers = cards_deal['answer'].tolist()
-    card_topics = cards_deal['topic'].tolist()
+    card_answers = cards_deal['open_answer'].tolist()
+    card_topics = cards_deal['open_topic'].tolist()
     
     # apply mapping to unabbreviate
     str_topics = unabbreviate('topics', card_topics)
@@ -230,8 +230,6 @@ def load_open_ended_questions():
 @quiz_pages.route('/quiz_pages/quiz_results.html', methods=['GET', 'POST'])
 @login_required
 def load_quiz_results_page():
-
-
     # load questions
     user_id = current_user.id
     conn = connect_db()
@@ -320,48 +318,48 @@ def load_open_results_page():
     conn.close()
     
     # turn database pull into dataframes
-    df_confidence = pd.DataFrame(user_data, columns=['user_id', 'question_id', 'confidence'])
-    df_questions = pd.DataFrame(question_data, columns=['question_id', 'open_topic', 'open_question', 'open_answer'])
+    df_confidence = pd.DataFrame(user_data, columns=['user_id', 'open_question_id', 'confidence'])
+    df_questions = pd.DataFrame(question_data, columns=['open_question_id', 'open_topic', 'open_question', 'open_answer'])
     
     # merge dataframes
-    df = pd.merge(df_questions, df_confidence, on='question_id')
+    df = pd.merge(df_questions, df_confidence, on='open_question_id')
     
     # request results from quiz
-    chart_results = {'question_id': [], 'confidence': []}
+    chart_results = {'open_question_id': [], 'confidence': []}
     results = {}
     for key, value in request.form.items():
         results[key] = value
-        chart_results['question_id'].append(int(key.split('_')[1]))
+        chart_results['open_question_id'].append(int(key.split('_')[1]))
         chart_results['confidence'].append(value)
         
     # maps for renaming maps
     topics_map, confidences_map = create_maps()
     
     # merge results in
-    chart_results_all = pd.merge(df[['question_id', 'topic']], pd.DataFrame(chart_results), on='question_id')
+    chart_results_all = pd.merge(df[['open_question_id', 'open_topic']], pd.DataFrame(chart_results), on='open_question_id')
     
     # update database
     conn = connect_db()
     cur = conn.cursor()
     # iterate through question results
     for index, row in chart_results_all.iterrows():
-        cur.execute('UPDATE users_open_questions SET confidence=%s WHERE user_id=%s AND question_id=%s', (row['confidence'], user_id, row['question_id']))
+        cur.execute('UPDATE users_open_questions SET confidence=%s WHERE user_id=%s AND open_question_id=%s', (row['confidence'], user_id, row['open_question_id']))
     conn.commit()
     cur.close()
     conn.close()
     
     # renaming for results
-    chart_results_all['topic'].replace(topics_map, inplace=True)
+    chart_results_all['open_topic'].replace(topics_map, inplace=True)
     chart_results_all['confidence'].replace(confidences_map, inplace=True)
     
     # prepare results for next page
-    chart_results_html = chart_results_all[['topic', 'confidence']].to_html(classes="table table-striped", index=False, justify='left')
+    chart_results_html = chart_results_all[['open_topic', 'confidence']].to_html(classes="table table-striped", index=False, justify='left')
     
     # overall counts
     confidence_counts = chart_results_all['confidence'].value_counts().to_dict()
-    confidence_counts_topics = chart_results_all.groupby('confidence')['topic'].value_counts().unstack(fill_value=0).to_dict(orient='index')
+    confidence_counts_topics = chart_results_all.groupby('confidence')['open_topic'].value_counts().unstack(fill_value=0).to_dict(orient='index')
     categories = chart_results_all['confidence'].unique().tolist()
-    levels_topics = chart_results_all['topic'].unique().tolist()
+    levels_topics = chart_results_all['open_topic'].unique().tolist()
     
     # total questions for y-max
     total_questions = chart_results_all.shape[0]
@@ -374,5 +372,3 @@ def load_open_results_page():
                            categories=categories,
                            levels_topics=levels_topics,
                            total_questions=total_questions)
-    
-

@@ -4,11 +4,15 @@ from wtforms import SubmitField, SelectMultipleField, IntegerField, BooleanField
 # quiz setup
 class QuizSetupForm(FlaskForm):
     # choose topics
-    topic_selection = SelectMultipleField('Topics', choices=[('stats', 'Statistics'),
-                                                             ('prob', 'Probability'),
-                                                             ('ml', 'Machine Learning'),
-                                                             ('dsa', 'Data Structures and Algorithms')],
-                                          default=['stats', 'prob', 'ml', 'dsa'])
+    topic_selection = SelectMultipleField('Topics', choices=[('Statistics', 'Statistics'),
+                                                             ('Machine Learning', 'Machine Learning'),
+                                                             ('DS&A', 'Data Structures and Algorithms'),
+                                                             ('Case Study', 'Case Study'),
+                                                             ('SQL', 'SQL'),
+                                                             ('Data Science', 'Data Science'),
+                                                             ('General/Behavioral', 'General Behavioral'),
+                                                             ('General Technical', 'General Technical')],
+                                          default=['Statistics', 'Machine Learning', 'DS&A', 'SQL'])
 
     # choose confidence
     confidence_selection = SelectMultipleField('Confidence', choices=[('green', 'Green'),
@@ -27,16 +31,15 @@ class QuizSetupForm(FlaskForm):
 # quiz setup
 class OpenEndedQuizSetupForm(FlaskForm):
     # choose topics
-    topic_selection = SelectMultipleField('Topics', choices=[('stats', 'Statistics'),
-                                                             ('prob', 'Probability'),
-                                                             ('ml', 'Machine Learning'),
-                                                             ('cs', 'Case Study'),
-                                                             ('sql', 'SQL'),
-                                                             ('datascience', 'Data Science'),
-                                                             ('gen/behavioral', 'General/Behavioral'),
-                                                             ('gen/tech', 'General/Technical'),
-                                                             ('gen/other', 'General/Other')],
-                                          default=['stats', 'prob', 'ml', 'ds&a', 'sql', 'datascience', 'cs', 'gen/behavioral', 'gen/tech', 'gen/other'])
+    topic_selection = SelectMultipleField('Topics', choices=[('Statistics', 'Statistics'),
+                                                             ('Machine Learning', 'Machine Learning'),
+                                                             ('DS&A', 'Data Structures and Algorithms'),
+                                                             ('Case Study', 'Case Study'),
+                                                             ('SQL', 'SQL'),
+                                                             ('Data Science', 'Data Science'),
+                                                             ('General/Behavioral', 'General Behavioral'),
+                                                             ('General Technical', 'General Technical')],
+                                          default=['Case Study'])
 
     # choose confidence
     confidence_selection = SelectMultipleField('Confidence', choices=[('green', 'Green'),
@@ -51,4 +54,3 @@ class OpenEndedQuizSetupForm(FlaskForm):
     
     # submit
     submit = SubmitField('Take Quiz')
-

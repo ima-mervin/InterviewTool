@@ -33,10 +33,20 @@ class User(UserMixin):
 
 # object: Question
 class Question():
-    def __init__(self, question_id, topic, tier, question, answer):
+    def __init__(self, question_id, topic, question, answer):
         self.id = question_id
         self.topic = topic
-        self.tier = tier
+        self.question = question
+        self.answer = answer
+    
+    def get_id(self):
+        return self.id
+    
+# object: Open Ended Question
+class OpenQuestion():
+    def __init__(self, question_id, topic, question, answer):
+        self.id = question_id
+        self.topic = topic
         self.question = question
         self.answer = answer
     

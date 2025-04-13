@@ -48,3 +48,6 @@ instance/
 
 # macOS
 .DS_Store
+
+# Maintenance Script
+maintenance.py

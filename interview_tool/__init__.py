@@ -28,16 +28,13 @@ DATABASE = {'dbname': pgname,
 
 # function to connect to database
 def connect_db():
-    try:
-        conn = psycopg2.connect(
-            dbname=DATABASE['dbname'],
-            user=DATABASE['user'],
-            password=DATABASE['password'],
-            host=DATABASE['host'],
-            port=DATABASE['port'])
-        return conn
-    except Exception as e:
-        print(f'Error: {e}')
+    conn = psycopg2.connect(
+        dbname=DATABASE['dbname'],
+        user=DATABASE['user'],
+        password=DATABASE['password'],
+        host=DATABASE['host'],
+        port=DATABASE['port'])
+    return conn
         
 ### database setup ###
 

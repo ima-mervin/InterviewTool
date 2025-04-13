@@ -3,7 +3,6 @@ from flask import Blueprint, render_template, redirect, url_for, request
 from flask_login import login_user, current_user, logout_user, login_required
 quiz_pages = Blueprint('quiz_pages', __name__)
 from interview_tool.quiz_pages.forms import QuizSetupForm, OpenEndedQuizSetupForm
-# from interview_tool.models import Question, OpenQuestion
 from interview_tool.models import User
 from interview_tool import connect_db
 import os

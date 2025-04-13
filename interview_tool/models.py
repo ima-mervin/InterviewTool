@@ -31,6 +31,7 @@ class User(UserMixin):
     def get_id(self):
         return self.id
 
+'''
 # object: Question
 class Question():
     def __init__(self, question_id, topic, question, answer):
@@ -52,4 +53,4 @@ class OpenQuestion():
     
     def get_id(self):
         return self.id
-     
+'''

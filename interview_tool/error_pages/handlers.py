@@ -1,5 +1,5 @@
 # error_pages/handlers.py
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, flash, redirect, url_for
 error_pages = Blueprint('error_pages', __name__)
 
 
@@ -14,4 +14,6 @@ def error_403(error):
 
 @error_pages.app_errorhandler(500)
 def error_500(error):
-    return render_template('error_pages/500.html'), 500
+    flash('Slight Database Error on Our Side... rerouting', 'info')
+    return render_template(redirect(url_for('core.index')))
+    # return render_template('error_pages/500.html'), 500

@@ -49,7 +49,8 @@
             </div>
         {% else %}
             <div class="text-center mb-5">
-                <a class="btn btn-success btn-lg me-3" href="{{ url_for('quiz_pages.load_quiz_setup_page') }}">Start a New Quiz</a>
+                <a class="btn btn-success btn-lg me-3" href="{{ url_for('quiz_pages.load_quiz_setup_page') }}">Fundamentals Quiz</a>
+                <a class="btn btn-success btn-lg me-3" href="{{ url_for('quiz_pages.load_open_ended_quiz_setup_page') }}">Case Study Quiz</a>
                 <a class="btn btn-outline-primary btn-lg" href="{{ url_for('user_pages.user_profile') }}">View Your Progress</a>
             </div>
         {% endif %}
@@ -76,10 +77,12 @@
                 We believe preparation should be honest, reflective, and human. There are no trick questions here — only tools designed to help you grow.
             </p>
             <p class="small">
-                To know more about how this platform work.
-                Visit the <a href="{{ url_for('core.info') }}">About</a> page or check us out on 
-                <a href="https://github.com/The-Interview-Tool" target="_blank">GitHub</a>.
+                To know more about how this platform works, 
+                visit the <a href="{{url_for('core.guide')}}">User Guide</a> page. 
+                Learn more about our team on the <a href="{{ url_for('core.info') }}">About</a> page.
             </p>
         </div>
     </div>
+    <br>
+    <br>
 {% endblock %}

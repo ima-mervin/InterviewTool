@@ -11,3 +11,7 @@ def index():
 @core.route('/info')
 def info():
     return render_template('info.html')
+
+@core.route('/guide')
+def guide():
+    return render_template('guide.html')

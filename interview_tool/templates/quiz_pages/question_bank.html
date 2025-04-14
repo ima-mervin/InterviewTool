@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="container">
+        <h1>Question Bank</h1>
+    </div>
+    <br>
+    <hr>
+    
+    <div class="accordion" id="topicAccordion">
+        {% for t in range(topic_choices|length) %}
+        <div class="accordion-item">
+            <h2 class="accordion-header", id="topic{{ t }}">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ t }}" aria-expanded="true" aria-controls="collapse{{ t }}">
+                    {{ topic_choices[t] }}
+                </button>
+            </h2>
+            <div id="collapse{{ t }}" class="accordion-collapse collapse" aria-labelledby="question{{ t }}" data-bs-parent="#topicAccordion">
+                <div class="accordion-body">
+                    <!-- Q and A Accordioans HERE -->
+                    <div class="accordion" id="questionAccordion{{ t }}">
+                        {% for q in range(topics_questions[topic_choices[t]]|length) %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header", id="question{{ t }}_{{ q }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ t }}_{{ q }}" aria-expanded="true" aria-controls="collapse{{ t }}_{{ q }}">
+                                    {{ topics_questions[topic_choices[t]][q] }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ t }}_{{ q }}" class="accordion-collapse collapse" aria-labelledby="question{{ t }}_{{ q }}" data-bs-parent="#questionAccordion{{ t }}">
+                                <div class="accordion-body">
+                                    {{ topics_answers[topic_choices[t]][q] }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <!-- Q and A Accordioans HERE -->
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <br>
+{% endblock %}

@@ -25,9 +25,10 @@ def unabbreviate(map_type, map_list):
     
     # apply maps
     # new_list = [overall_map[map_type][val] for val in map_list]
-    new_list = [overall_map[map_type][val] for val in map_list if val]
-    result = ','.join(new_list)
-    return result
+    string_list = ', '.join([overall_map[map_type][val] for val in map_list if val])
+    unique_list = ', '.join(list(set([overall_map[map_type][val] for val in map_list if val])))
+    
+    return string_list, unique_list
 
 
 # render quiz setup page
@@ -132,10 +133,9 @@ def load_quiz_main_page():
     card_topics = cards_deal['topic'].tolist()
     
     # apply mapping to unabbreviate
-    str_topics = unabbreviate('topics', card_topics)
-    str_confidences = unabbreviate('confidences', confidence)
+    str_topics, unq_topics = unabbreviate('topics', card_topics)
+    str_confidences, unq_confidences = unabbreviate('confidences', confidence)
     bool_topics = str_topics.split(', ')
-    # print(str_topics)
     
     return render_template('quiz_pages/quiz_main.html',
                            topics=topics,
@@ -146,8 +146,8 @@ def load_quiz_main_page():
                            card_answers=card_answers,
                            card_topics=card_topics,
                            show_specifics=show_specifics,
-                           str_topics=str_topics,
-                           str_confidences=str_confidences,
+                           str_topics=unq_topics,
+                           str_confidences=unq_confidences,
                            count_actual=count_actual,
                            bool_topics=bool_topics)
 
@@ -159,12 +159,6 @@ def load_open_ended_questions():
     topics = request.args.get('topics').split(',')
     confidence = request.args.get('confidence').split(',')
     count = int(request.args.get('count'))
-    # count_param = request.args.get('count')
-    # try:
-    #     count = int(count_param) if count_param else 5  # default to 5 or whatever value makes sense
-    # except ValueError:
-    #     count = 5  # fallback if someone passed ?count=abc or ?count=
-
     show_specifics = request.args.get('show_specifics')
     
     # load questions
@@ -174,7 +168,7 @@ def load_open_ended_questions():
     # user-open questions table
     cur.execute('SELECT * FROM users_open_questions WHERE user_id=%s', (user_id,))
     user_data = cur.fetchall()
-    # question table - db not set up for open ended questions yet
+    # question table
     cur.execute('SELECT id, open_topic, open_question, open_answer FROM open_questions')
     question_data = cur.fetchall()
     cur.close()
@@ -205,12 +199,10 @@ def load_open_ended_questions():
     card_topics = cards_deal['open_topic'].tolist()
     
     # apply mapping to unabbreviate
-    str_topics = unabbreviate('topics', card_topics)
-    str_confidences = unabbreviate('confidences', confidence)
+    str_topics, unq_topics = unabbreviate('topics', card_topics)
+    str_confidences, unq_confidences = unabbreviate('confidences', confidence)
     bool_topics = str_topics.split(', ')
     
-    # print(str_topics)
-    # print(topics_param)
     return render_template('quiz_pages/quiz_open_ended_questions.html',
                            topics=topics,
                            confidence=confidence,
@@ -220,8 +212,8 @@ def load_open_ended_questions():
                            card_answers=card_answers,
                            card_topics=card_topics,
                            show_specifics=show_specifics,
-                           str_topics=str_topics,
-                           str_confidences=str_confidences,
+                           str_topics=unq_topics,
+                           str_confidences=unq_confidences,
                            count_actual=count_actual,
                            bool_topics=bool_topics)
 
@@ -366,6 +358,113 @@ def load_open_results_page():
     return render_template('quiz_pages/quiz_open_results.html',
                            results=results,
                            chart_results_html=chart_results_html,
+                           confidence_counts=confidence_counts,
+                           confidence_counts_topics=confidence_counts_topics,
+                           categories=categories,
+                           levels_topics=levels_topics,
+                           total_questions=total_questions)
+
+# render question bank page
+@quiz_pages.route('/quiz_pages/question_bank.html', methods=['GET', 'POST'])
+@login_required
+def load_question_bank_page():
+    # load questions
+    conn = connect_db()
+    cur = conn.cursor()
+    # user-question table
+    cur.execute('SELECT * FROM questions;')
+    question_data = cur.fetchall()
+    # question table
+    cur.execute('SELECT * FROM open_questions;')
+    open_question_data = cur.fetchall()
+    cur.close()
+    conn.close()
+    
+    # turn database pull into dataframes
+    df_questions = pd.DataFrame(question_data, columns=['question_id', 'topic', 'question', 'answer'])
+    df_open_questions = pd.DataFrame(open_question_data, columns=['question_id', 'topic', 'question', 'answer'])
+    
+    # merge dataframes
+    df = pd.concat([df_questions, df_open_questions], ignore_index=True)
+    
+    # extract topics
+    card_topics = df['topic'].tolist()
+    
+    # apply mapping to topics
+    str_topics, unq_topics = unabbreviate('topics', card_topics)
+    card_topics_updated = str_topics.split(', ')
+    card_topics_unique = unq_topics.split(', ')
+    
+    # create maps
+    topics_map, confidences_map = create_maps()
+    
+    # apply topic mapping to dataframe
+    df['topic'].replace(topics_map, inplace=True)
+    topics_questions = df.groupby('topic')['question'].apply(list).to_dict()
+    topics_answers = df.groupby('topic')['answer'].apply(list).to_dict()
+    
+    return render_template('quiz_pages/question_bank.html',
+                           topic_choices=card_topics_unique,
+                           topics=card_topics_updated,
+                           topics_questions=topics_questions,
+                           topics_answers=topics_answers)
+
+# render community progress page
+@quiz_pages.route('/quiz_pages/community_progress.html', methods=['GET', 'POST'])
+@login_required
+def load_community_progress_page():
+    # load questions
+    conn = connect_db()
+    cur = conn.cursor()
+    # fundamentals
+    cur.execute('''
+                SELECT q.topic, uq.confidence 
+                FROM questions q 
+                INNER JOIN users_questions uq 
+                ON q.id=uq.question_id;
+                ''')
+    fundamentals = cur.fetchall()
+    # case studies
+    cur.execute('''
+                SELECT q.open_topic, uq.confidence 
+                FROM open_questions q 
+                INNER JOIN users_open_questions uq 
+                ON q.id=uq.open_question_id;
+                ''')
+    case_studies = cur.fetchall()
+    cur.close()
+    conn.close()
+    
+    # turn database pull into dataframes
+    df_fundamentals = pd.DataFrame(fundamentals, columns=['topic', 'confidence'])
+    df_case_studies = pd.DataFrame(case_studies, columns=['topic', 'confidence'])
+    
+    # merge dataframes
+    df = pd.concat([df_fundamentals, df_case_studies], ignore_index=True)
+    
+    # create maps
+    topics_map, confidences_map = create_maps()
+    
+    # apply mapping
+    df['topic'].replace(topics_map, inplace=True)
+    df['confidence'].replace(confidences_map, inplace=True)
+    
+    # table to html for results output
+    df_for_html = df.groupby('topic').value_counts().reset_index()
+    df_for_html.columns = ['topic', 'confidence', 'count']
+    df_html = df_for_html.to_html(classes="table table-striped", index=False, justify='left')
+    
+    # overall counts
+    confidence_counts = df['confidence'].value_counts().to_dict()
+    confidence_counts_topics = df.groupby('confidence')['topic'].value_counts().unstack(fill_value=0).to_dict(orient='index')
+    categories = df['confidence'].unique().tolist()
+    levels_topics = df['topic'].unique().tolist()
+    
+    # total questions for y-max
+    total_questions = df.shape[0]
+    
+    return render_template('quiz_pages/community_progress.html',
+                           df_html=df_html,
                            confidence_counts=confidence_counts,
                            confidence_counts_topics=confidence_counts_topics,
                            categories=categories,

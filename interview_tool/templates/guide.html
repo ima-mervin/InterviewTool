@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="container">
+        <h1>User Guide</h1>
+    </div>
+    <hr>
+    <br>
+    <div class="container">
+        <ol>
+            <li>
+                To gain access to benefits of this platform, either:
+                <ul>
+                    <li><a href="{{ url_for('user_pages.user_login') }}">Login</a>, or</li>
+                    <li><a href="{{ url_for('user_pages.user_register') }}">Create a Free Account</a></li>
+                </ul>
+            </li>
+            <li>
+                After logging into your account, your interview preparation can begin! Currently, the following 
+                functionalities are available:
+                <ul>
+                    <li><a href="{{ url_for('user_pages.user_profile') }}">View Your Progress</a></li>
+                    <li><a href="{{ url_for('quiz_pages.load_community_progress_page') }}">View Community Progress</a></li>
+                    <li><a href="{{ url_for('quiz_pages.load_quiz_setup_page') }}">Quiz Yourself on the Fundamentals</a></li>
+                    <li><a href="{{ url_for('quiz_pages.load_open_ended_quiz_setup_page') }}">Apply Your Knowledge on Case Studies</a></li>
+                    <li><a href="{{ url_for('quiz_pages.load_question_bank_page') }}">Peruse the Question Bank</a></li>
+                </ul>
+            </li>
+            <li>
+                Fundamentals and Case Study quizzes are relatively similar in their setups and quiz formats. 
+                They're both roughly setup in a flashcard format based on your personal confidence rating in the question.
+                <ol>
+                    <li>Select the topic(s) you'd like to be quizzed on.</li>
+                    <li>Select the confidence level(s) you'd like to be quizzed on.</li>
+                        <ul>
+                            <li><strong>Green:</strong> You have a high level of confidence in answering this question during an interview.</li>
+                            <li><strong>Yellow:</strong> You're a bit shaky on being able to answer this question during an interview.</li>
+                            <li>
+                                <strong>Red:</strong> You have a low level of confidence in answering this question during an interview.
+                                <i>Note that all questions (either for a new account or for new questions uploaded) begin in Red (or low confidence).</i>
+                            </li>
+                        </ul>
+                    <li>Specify the number of questions you'd like in the quiz.</li>
+                    <li><i>Optionally</i>, question topics can be displayed on the quiz.</li>
+                        <ul>
+                            <li>
+                                An interviewer isn't likely to preface a question with: 
+                                "This question will be from the topic of ...". However, 
+                                when you're practicing, it doesn't always hurt to have this added layer of aid.
+                            </li>
+                        </ul>
+                    <li>On either quiz type, attempt to answer the question for yourself before flipping to the answer.</li>
+                    <li>Select the level of confidence you would have on the question during an interview.</li>
+                    <li><strong>Finally, make sure to submit the quiz results at the end so that your growth can be properly tracked!</strong>.</li>
+                </ol>
+            </li>
+        </ol>
+    </div>
+{% endblock %}
